@@ -65,7 +65,7 @@ export function AssetIcon({ asset, size = 38, className = '' }: AssetIconProps) 
   const style: CSSProperties = {
     width: size,
     height: size,
-    background: `linear-gradient(145deg, ${asset.color}, color-mix(in srgb, ${asset.color} 58%, #05070d))`,
+    background: asset.color,
   }
   return (
     <span

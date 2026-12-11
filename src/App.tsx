@@ -1,6 +1,5 @@
 import { LogoMark } from './components/Icons'
 import { Spinner } from './components/Spinner'
-import { ThemeEffects } from './components/ThemeEffects'
 import { VaultLayout } from './components/vault/VaultLayout'
 import { OnboardingPage } from './pages/vault/Onboarding'
 import { UnlockPage } from './pages/vault/Unlock'
@@ -83,7 +82,6 @@ export default function App() {
         <VaultProvider>
           <PortfolioProvider>
             <ActivityProvider>
-              <ThemeEffects />
               <VaultShell />
             </ActivityProvider>
           </PortfolioProvider>

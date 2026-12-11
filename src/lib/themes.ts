@@ -11,33 +11,33 @@ export interface ThemeInfo {
 export const THEMES: ThemeInfo[] = [
   {
     id: 'neon',
-    name: 'Neon Noir',
-    description: 'Deep space blue with teal and violet glow.',
-    swatch: ['#5eead4', '#a78bfa'],
+    name: 'Graphite',
+    description: 'Warm charcoal with a quiet sage accent.',
+    swatch: ['#b6cba3', '#d2b78a'],
   },
   {
     id: 'arctic',
-    name: 'Arctic Light',
-    description: 'Crisp daylight, ink text, cool blue accents.',
-    swatch: ['#0ea5e9', '#6366f1'],
+    name: 'Paper',
+    description: 'Bone white, ink text and forest green.',
+    swatch: ['#355e4b', '#8b6b3d'],
   },
   {
     id: 'terminal',
-    name: 'Retro Terminal',
-    description: 'Phosphor green on black, monospace everything.',
-    swatch: ['#4ade80', '#22c55e'],
+    name: 'Terminal',
+    description: 'Phosphor green on near-black, monospaced.',
+    swatch: ['#9ecb8d', '#c9b47a'],
   },
   {
     id: 'candy',
-    name: 'Candy Pop',
-    description: 'Playful pink, mint, and a little chaos.',
-    swatch: ['#f472b6', '#34d399'],
+    name: 'Orchid',
+    description: 'Dusty rose on deep plum.',
+    swatch: ['#d8a2b8', '#a9bfa0'],
   },
   {
     id: 'christmas',
-    name: 'Christmas',
-    description: 'Pine green, warm gold, and gentle snowfall.',
-    swatch: ['#f6c453', '#ef4444'],
+    name: 'Pine',
+    description: 'Deep evergreen with a brass accent.',
+    swatch: ['#c6a76f', '#93ad91'],
   },
 ]
 
@@ -47,7 +47,7 @@ export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && THEME_IDS.has(value)
 }
 
-/** Christmas is the default through Dec 26; Neon Noir otherwise. */
-export function getDefaultTheme(date = new Date()): ThemeId {
-  return date.getMonth() === 11 && date.getDate() <= 26 ? 'christmas' : 'neon'
+/** Graphite is the default first-run theme. */
+export function getDefaultTheme(_date = new Date()): ThemeId {
+  return 'neon'
 }

@@ -57,7 +57,7 @@ export function ReceivePage({ route }: { route: VaultRoute }) {
       width: 420,
       margin: 1,
       errorCorrectionLevel: 'M',
-      color: { dark: '#0b1220', light: '#ffffff' },
+      color: { dark: '#141613', light: '#ffffff' },
     })
       .then((url) => {
         if (!cancelled) setQr(url)
@@ -96,10 +96,7 @@ export function ReceivePage({ route }: { route: VaultRoute }) {
         <div>
           <span className="eyebrow">Receive</span>
           <h1>Your addresses</h1>
-          <p>
-            Show a QR or copy the exact address. Only send the matching asset on the
-            matching network.
-          </p>
+          <p>Scan or copy an address. Match both the asset and the network.</p>
         </div>
         <span className="v-chip-soft">
           <IconShield size={14} /> Derived on this device

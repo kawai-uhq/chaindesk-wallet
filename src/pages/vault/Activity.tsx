@@ -69,10 +69,7 @@ export function ActivityPage() {
         <div>
           <span className="eyebrow">History</span>
           <h1>Activity</h1>
-          <p>
-            Sends signed by this vault. Status updates are read from public nodes and
-            stored only on this device.
-          </p>
+          <p>Transfers signed from this vault, with live status from public nodes.</p>
         </div>
         <div className="v-page__actions">
           <button

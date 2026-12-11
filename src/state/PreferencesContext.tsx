@@ -18,11 +18,11 @@ import { loadNetworkKey, loadTheme, saveNetworkKey, saveTheme } from '../lib/sto
 import { getDefaultTheme, type ThemeId } from '../lib/themes'
 
 const THEME_COLORS: Record<ThemeId, string> = {
-  neon: '#070b14',
-  arctic: '#f4f7fb',
-  terminal: '#050a06',
-  candy: '#1d1130',
-  christmas: '#07130f',
+  neon: '#0e100f',
+  arctic: '#f2efe7',
+  terminal: '#0a0d0a',
+  candy: '#17131a',
+  christmas: '#0d1411',
 }
 
 interface PreferencesValue {

@@ -5,7 +5,6 @@ import {
   IconArrowRight,
   IconDownload,
   IconKey,
-  IconLock,
   IconRefresh,
   IconShield,
   LogoMark,
@@ -70,21 +69,21 @@ export function UnlockPage() {
 
   return (
     <div className="v-unlock">
-      <div className="v-unlock__card">
-        <div className="v-unlock__brand">
-          <span className="v-brand__mark"><LogoMark size={44} /></span>
-          <span className="v-brand__text">
-            <strong>ChainDesk</strong>
-            <small>self-custody wallet</small>
-          </span>
-        </div>
+      <div className="v-unlock__brand">
+        <span className="v-brand__mark"><LogoMark size={32} /></span>
+        <span className="v-brand__text">
+          <strong>ChainDesk</strong>
+          <small>Multichain wallet</small>
+        </span>
+      </div>
 
-        <span className="v-unlock__icon"><IconLock size={26} /></span>
+      <div className="v-unlock__card">
+        <span className="eyebrow">Vault locked</span>
         <h1>Welcome back</h1>
-        <p className="v-muted">
+        <p className="v-unlock__lede">
           {createdLabel
-            ? `This vault was created on ${createdLabel}. Unlock it to read balances and sign locally.`
-            : 'Unlock the encrypted vault stored in this browser.'}
+            ? `Created ${createdLabel}. Unlock to read balances and sign transactions.`
+            : 'Unlock to read balances and sign transactions on this device.'}
         </p>
 
         <PasswordField
@@ -103,15 +102,15 @@ export function UnlockPage() {
 
         {locked ? (
           <div className="v-callout v-callout--warning">
-            <IconAlert size={17} />
+            <IconAlert size={16} />
             <span>
               Too many attempts. Try again in {remaining} second{remaining === 1 ? '' : 's'}.
             </span>
           </div>
         ) : failedAttempts > 0 ? (
-          <p className="v-muted v-small">
-            {5 - failedAttempts} attempt{5 - failedAttempts === 1 ? '' : 's'} remaining before
-            a short lockout.
+          <p className="v-unlock__attempts">
+            {5 - failedAttempts} attempt{5 - failedAttempts === 1 ? '' : 's'} remaining
+            before a short lockout.
           </p>
         ) : null}
 
@@ -122,17 +121,17 @@ export function UnlockPage() {
           disabled={locked || busy}
         >
           {busy ? 'Decrypting…' : locked ? `Locked (${remaining}s)` : 'Unlock wallet'}
-          {busy || locked ? null : <IconArrowRight size={17} />}
+          {busy || locked ? null : <IconArrowRight size={16} />}
         </button>
 
         <button type="button" className="v-text-button" onClick={() => setHelpOpen(true)}>
           Forgot your password?
         </button>
+      </div>
 
-        <div className="v-unlock__trust">
-          <IconShield size={15} />
-          <span>Decryption happens locally with WebCrypto. Your password never leaves this device.</span>
-        </div>
+      <div className="v-unlock__trust">
+        <IconShield size={14} />
+        <span>Decryption happens locally with WebCrypto. Your password never leaves this device.</span>
       </div>
 
       <Modal
@@ -156,12 +155,12 @@ export function UnlockPage() {
               setRestoreOpen(true)
             }}
           >
-            <span className="v-choice__icon"><IconDownload size={20} /></span>
+            <span className="v-choice__icon"><IconDownload size={18} /></span>
             <span>
               <strong>Restore from encrypted backup</strong>
               <small>Open a ChainDesk .json backup with its password</small>
             </span>
-            <IconArrowRight size={17} />
+            <IconArrowRight size={16} />
           </button>
 
           <button
@@ -172,16 +171,16 @@ export function UnlockPage() {
               setResetOpen(true)
             }}
           >
-            <span className="v-choice__icon"><IconKey size={20} /></span>
+            <span className="v-choice__icon"><IconKey size={18} /></span>
             <span>
               <strong>Reset and use my recovery phrase</strong>
               <small>Remove this encrypted vault, then import your words</small>
             </span>
-            <IconArrowRight size={17} />
+            <IconArrowRight size={16} />
           </button>
         </div>
         <div className="v-callout v-callout--warning">
-          <IconAlert size={17} />
+          <IconAlert size={16} />
           <span>
             Without the password, backup file or recovery phrase, the funds cannot be
             recovered. There is no support override.
@@ -208,13 +207,13 @@ export function UnlockPage() {
                 setResetOpen(false)
               }}
             >
-              <IconRefresh size={16} /> Reset wallet
+              <IconRefresh size={15} /> Reset wallet
             </button>
           </>
         }
       >
         <div className="v-callout v-callout--warning">
-          <IconAlert size={17} />
+          <IconAlert size={16} />
           <span>
             Make sure you have the 12–24 word recovery phrase. Without it, resetting this
             vault permanently loses access to the wallet.

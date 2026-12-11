@@ -174,9 +174,7 @@ export function SettingsPage() {
         <div>
           <span className="eyebrow">Vault</span>
           <h1>Settings</h1>
-          <p>
-            Manage encryption, backups and the recovery phrase for this browser wallet.
-          </p>
+          <p>Encryption, recovery and appearance for this browser wallet.</p>
         </div>
         <span className="v-chip-soft"><IconShield size={14} /> Local-only vault</span>
       </header>
@@ -221,6 +219,7 @@ export function SettingsPage() {
             <label className="v-switch">
               <input
                 type="checkbox"
+                aria-label="Hide balances"
                 checked={settings.hideBalances}
                 onChange={(event) => updateSettings({ hideBalances: event.target.checked })}
               />

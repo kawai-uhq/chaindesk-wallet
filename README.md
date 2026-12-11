@@ -20,8 +20,9 @@ and no cloud copy of your keys.
   the vault mnemonic. Transactions are signed in the browser, not by a remote service.
 - **Eleven networks** — Bitcoin, Litecoin, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon,
   Avalanche C-Chain, BNB Smart Chain, Solana and Tron, plus 44 curated native and token assets.
-- **Premium portfolio UI** — a vault-first app shell with onboarding, unlock, portfolio, asset
-  detail, send, receive, activity and settings screens. Five themes, responsive down to phones.
+- **Editorial wallet UI** — a vault-first shell with onboarding, unlock, portfolio, asset detail,
+  send, receive, activity and settings screens. Flat surfaces, hairline rules, self-hosted
+  Instrument Sans and Instrument Serif, five restrained themes, responsive down to phones.
 - **Live balances and prices** — UTXO balances from Esplora, EVM balances from public RPCs, Solana
   and Tron account data, and fiat values from CoinGecko. Refresh happens on unlock, every two
   minutes while the tab is visible, and on demand.
@@ -36,6 +37,9 @@ and no cloud copy of your keys.
 - **Strict deployment headers** — CSP, `nosniff`, `no-referrer`, permissions policy and COOP for
   Netlify and Vercel.
 - **No cookies, analytics, remote fonts, token approvals or arbitrary contract calls.**
+
+Instrument Sans and Instrument Serif are self-hosted under the SIL Open Font License 1.1; the
+license texts ship in [`public/licenses/`](public/licenses).
 
 ---
 
@@ -256,7 +260,7 @@ src/
   pages/vault/             Onboarding, Unlock, Portfolio, AssetDetail,
                            Send, Receive, Activity, Settings
   state/                   Vault, Portfolio, Activity, Preferences, Toast providers
-  styles/                  global.css theme tokens + vault.css premium screens
+  styles/                  global.css theme tokens + vault.css wallet screens
   vault/router.tsx         Hash router, path helpers and Link
 public/                    theme bootstrap, favicon, manifest, Netlify headers
 ```
@@ -326,8 +330,8 @@ requests from your browser, but never your phrase or private keys.
 **Can I use a hardware wallet?** Not yet. Hardware wallets, WalletConnect, mobile deep links and
 account abstraction are future work.
 
-**Why is Christmas the default theme?** It is December. The default is date-based and can be changed
-in Settings; after December 26, Neon Noir becomes the default.
+**Which theme is the default?** Graphite, a warm charcoal with a sage accent. Paper, Terminal,
+Orchid and Pine are available in Settings; the choice is stored locally.
 
 **Is it audited?** No. It is an experimental, unaudited build with an honest threat model. Do not
 treat it as a substitute for a reviewed commercial wallet.

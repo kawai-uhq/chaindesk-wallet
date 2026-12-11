@@ -11,9 +11,9 @@ import {
   IconWallet,
   LogoMark,
 } from '../Icons'
-import { ThemeSwitcher } from '../ThemeSwitcher'
 import { usePortfolio } from '../../state/PortfolioContext'
 import { useVault } from '../../state/VaultContext'
+import { VAULT_CHAINS } from '../../lib/vaultChains'
 import {
   Link,
   type VaultRoute,
@@ -28,29 +28,14 @@ const NAV: { name: VaultRouteName; to: string; label: string; icon: typeof IconW
   { name: 'settings', to: '/app/settings', label: 'Settings', icon: IconSettings },
 ]
 
-function pageTitle(route: VaultRoute): string {
-  switch (route.name) {
-    case 'portfolio':
-      return 'Portfolio'
-    case 'asset':
-      return 'Asset'
-    case 'send':
-      return 'Send'
-    case 'receive':
-      return 'Receive'
-    case 'activity':
-      return 'Activity'
-    case 'settings':
-      return 'Settings'
-    default:
-      return 'Not found'
-  }
-}
-
 export function VaultLayout({ route, children }: { route: VaultRoute; children: ReactNode }) {
   const { lock, settings, updateSettings } = useVault()
   const { refresh, refreshing, errors } = usePortfolio()
   const errorCount = Object.keys(errors).length
+  const autoLock =
+    settings.autoLockMinutes === 0
+      ? 'Auto-lock is off'
+      : `Auto-locks after ${settings.autoLockMinutes} min`
 
   return (
     <div className="v-shell">
@@ -65,11 +50,11 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
       <aside className="v-sidebar">
         <Link to="/app" className="v-brand" aria-label="ChainDesk portfolio">
           <span className="v-brand__mark">
-            <LogoMark size={34} />
+            <LogoMark size={30} />
           </span>
           <span className="v-brand__text">
             <strong>ChainDesk</strong>
-            <small>self-custody wallet</small>
+            <small>Multichain wallet</small>
           </span>
         </Link>
 
@@ -88,7 +73,7 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
                 aria-current={active ? 'page' : undefined}
               >
                 <span className="v-nav__icon">
-                  <Icon size={19} />
+                  <Icon size={18} />
                 </span>
                 <span>{item.label}</span>
               </Link>
@@ -102,16 +87,16 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
               <i />
               Vault unlocked
             </span>
-            <p>Keys live only in this browser. Lock the wallet before leaving your device.</p>
+            <span className="v-vault-card__meta">{autoLock}</span>
             <button type="button" className="v-vault-card__lock" onClick={lock}>
-              <IconLock size={15} />
+              <IconLock size={14} />
               Lock wallet
             </button>
           </div>
           <Link to="/app/settings" className="v-sidebar__hint">
             <IconSettings size={14} /> Security &amp; backups
           </Link>
-          <span className="v-version">ChainDesk v0.2.0 · mainnet</span>
+          <span className="v-version">v0.2.0 · Mainnet</span>
         </div>
       </aside>
 
@@ -119,12 +104,14 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
         <header className="v-topbar">
           <div className="v-topbar__left">
             <Link to="/app" className="v-brand v-brand--mobile" aria-label="ChainDesk portfolio">
-              <LogoMark size={28} />
+              <LogoMark size={26} />
             </Link>
-            <span className="v-topbar__title">{pageTitle(route)}</span>
             <span className="v-network-pill" title="Real mainnet assets">
               <i />
               Mainnet
+            </span>
+            <span className="v-topbar__context">
+              {VAULT_CHAINS.length} networks · signed locally
             </span>
           </div>
           <div className="v-topbar__right">
@@ -145,7 +132,7 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
               title={settings.hideBalances ? 'Show balances' : 'Hide balances'}
               onClick={() => updateSettings({ hideBalances: !settings.hideBalances })}
             >
-              {settings.hideBalances ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+              {settings.hideBalances ? <IconEyeOff size={17} /> : <IconEye size={17} />}
             </button>
             <button
               type="button"
@@ -156,12 +143,11 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
               disabled={refreshing}
             >
               <span className={refreshing ? 'v-spin' : ''}>
-                <IconRefresh size={18} />
+                <IconRefresh size={17} />
               </span>
             </button>
-            <ThemeSwitcher compact />
             <button type="button" className="v-lock-btn" onClick={lock}>
-              <IconLock size={15} />
+              <IconLock size={14} />
               <span>Lock</span>
             </button>
           </div>

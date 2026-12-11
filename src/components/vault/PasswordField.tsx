@@ -61,7 +61,6 @@ export function PasswordField({
           className="v-password-input__toggle"
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          tabIndex={-1}
         >
           {visible ? <IconEyeOff size={17} /> : <IconEye size={17} />}
         </button>

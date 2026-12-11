@@ -25,22 +25,23 @@ function Icon({ size = 20, children, ...props }: IconProps) {
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="chaindesk-mark" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#5eead4" />
-          <stop offset="1" stopColor="#a78bfa" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="currentColor" opacity="0.12" />
-      <path
-        d="M20 26v-3a6 6 0 0 1 6-6h3M44 38v3a6 6 0 0 1-6 6h-3"
+      <circle
+        cx="25"
+        cy="27"
+        r="12"
         fill="none"
-        stroke="url(#chaindesk-mark)"
-        strokeWidth="4"
-        strokeLinecap="round"
+        stroke="currentColor"
+        strokeWidth="4.5"
       />
-      <rect x="16" y="28" width="32" height="8" rx="4" fill="url(#chaindesk-mark)" />
-      <circle cx="32" cy="32" r="2.4" fill="#0b1220" />
+      <circle
+        cx="39"
+        cy="37"
+        r="12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4.5"
+        opacity="0.5"
+      />
     </svg>
   )
 }

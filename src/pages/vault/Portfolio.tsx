@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 import {
   IconAlert,
   IconChevronRight,
+  IconEye,
+  IconEyeOff,
   IconLock,
   IconReceive,
-  IconRefresh,
   IconSend,
-  IconShield,
 } from '../../components/Icons'
 import { AssetIcon } from '../../components/vault/AssetIcon'
 import { ASSETS, type AssetDefinition } from '../../lib/assets'
@@ -38,7 +38,6 @@ export function PortfolioPage() {
     prices,
     pricesStale,
     loading,
-    refreshing,
     totalUsd,
     change24h,
     fiatFor,
@@ -86,23 +85,36 @@ export function PortfolioPage() {
     return set.size
   }, [balances])
 
-  const donut = useMemo(() => {
-    const top = allocation.slice(0, 6)
-    const rest = allocation.slice(6).reduce((sum, entry) => sum + entry.share, 0)
-    let cursor = 0
-    const stops: string[] = []
-    for (const entry of top) {
-      const start = cursor * 100
-      cursor += entry.share
-      stops.push(`${entry.asset.color} ${start}% ${cursor * 100}%`)
-    }
-    if (rest > 0) {
-      const start = cursor * 100
-      stops.push(`var(--muted) ${start}% 100%`)
-    }
-    return stops.length > 0
-      ? `conic-gradient(${stops.join(', ')})`
-      : 'conic-gradient(var(--white-medium) 0% 100%)'
+  const barSlices = useMemo(() => {
+    const top = allocation.slice(0, 5)
+    const rest = allocation.slice(5).reduce((sum, entry) => sum + entry.share, 0)
+    return [
+      ...top.map((entry) => ({
+        key: entry.asset.id,
+        color: entry.asset.color,
+        share: entry.share,
+        label: entry.asset.symbol,
+      })),
+      ...(rest > 0
+        ? [{ key: 'rest', color: 'var(--border-strong)', share: rest, label: 'Other' }]
+        : []),
+    ]
+  }, [allocation])
+
+  const legend = useMemo(() => {
+    const top = allocation.slice(0, 4)
+    const rest = allocation.slice(4).reduce((sum, entry) => sum + entry.share, 0)
+    return [
+      ...top.map((entry) => ({
+        key: entry.asset.id,
+        color: entry.asset.color,
+        symbol: entry.asset.symbol,
+        share: entry.share,
+      })),
+      ...(rest > 0
+        ? [{ key: 'rest', color: 'var(--muted)', symbol: 'Other', share: rest }]
+        : []),
+    ]
   }, [allocation])
 
   const createdLabel = vault
@@ -110,38 +122,25 @@ export function PortfolioPage() {
     : ''
 
   return (
-    <div className="v-page">
+    <div className="v-page v-portfolio">
       <header className="v-page__header">
         <div>
           <span className="eyebrow">All networks</span>
           <h1>Portfolio</h1>
           <p>
-            Balances are read from public nodes and priced with CoinGecko. Keys stay
-            encrypted in this browser.
+            {funded.length > 0
+              ? `${funded.length} asset${funded.length === 1 ? '' : 's'} across ${networksUsed} network${networksUsed === 1 ? '' : 's'}, priced in USD.`
+              : 'Your balances appear here once this wallet receives crypto.'}
           </p>
-        </div>
-        <div className="v-page__actions">
-          <button
-            type="button"
-            className="btn btn--ghost btn--sm"
-            onClick={() => void refresh()}
-            disabled={refreshing}
-          >
-            <IconRefresh size={15} className={refreshing ? 'v-spin' : ''} />
-            {refreshing ? 'Refreshing' : 'Refresh'}
-          </button>
-          <Link to={receivePath()} className="btn btn--primary btn--sm">
-            <IconReceive size={15} /> Receive
-          </Link>
         </div>
       </header>
 
       {errorCount > 0 ? (
         <div className="v-banner" role="status">
-          <IconAlert size={17} />
+          <IconAlert size={16} />
           <span>
-            {errorCount} balance{errorCount === 1 ? '' : 's'} could not be loaded. Public
-            endpoints can rate-limit; the rest of your portfolio is still accurate.
+            {errorCount} balance{errorCount === 1 ? '' : 's'} could not load. Public nodes
+            sometimes rate-limit; the rest of the portfolio is still accurate.
           </span>
           <button type="button" onClick={() => void refresh()}>
             Retry
@@ -150,7 +149,6 @@ export function PortfolioPage() {
       ) : null}
 
       <section className="v-hero">
-        <div className="v-hero__orb" aria-hidden="true" />
         <div className="v-hero__main">
           <span className="v-hero__label">Total balance</span>
           <div className={`v-hero__value ${hide ? 'is-hidden' : ''}`.trim()}>
@@ -158,12 +156,12 @@ export function PortfolioPage() {
           </div>
           <div className="v-hero__meta">
             {change24h !== null && !hide ? (
-              <span className={`v-change ${change24h >= 0 ? 'is-up' : 'is-down'}`}>
+              <span className={`v-change ${change24h >= 0 ? 'v-up' : 'v-down'}`}>
                 {formatPercent(change24h)}
                 <small>24h</small>
               </span>
             ) : (
-              <span className="v-chip-soft">{loading ? 'Loading balances' : 'No 24h data'}</span>
+              <span>{loading ? 'Loading balances' : hide ? 'Balances hidden' : 'No 24h change'}</span>
             )}
             <span className="v-hero__dot" />
             <span>
@@ -175,11 +173,11 @@ export function PortfolioPage() {
 
           <div className="v-hero__actions">
             <Link to={sendPath()} className="v-hero-action v-hero-action--primary">
-              <IconSend size={18} />
+              <IconSend size={16} />
               <span>Send</span>
             </Link>
             <Link to={receivePath()} className="v-hero-action">
-              <IconReceive size={18} />
+              <IconReceive size={16} />
               <span>Receive</span>
             </Link>
             <button
@@ -187,46 +185,50 @@ export function PortfolioPage() {
               className="v-hero-action v-hero-action--ghost"
               onClick={() => updateSettings({ hideBalances: !hide })}
             >
-              <IconShield size={18} />
-              <span>{hide ? 'Show' : 'Hide'} balances</span>
+              {hide ? <IconEye size={16} /> : <IconEyeOff size={16} />}
+              <span>{hide ? 'Show balances' : 'Hide balances'}</span>
             </button>
           </div>
         </div>
 
         <div className="v-hero__aside">
-          <div className="v-hero__aside-top">
-            <span className="v-hero__label">Allocation</span>
-            <span className="v-chip-soft">{allocation.length ? `Top ${Math.min(6, allocation.length)}` : 'Empty'}</span>
-          </div>
-          {allocation.length > 0 && !hide ? (
-            <>
-              <div className="v-donut" style={{ background: donut }}>
-                <span className="v-donut__hole">
-                  <strong>{allocation[0].asset.symbol}</strong>
-                  <small>{Math.round(allocation[0].share * 100)}%</small>
-                </span>
-              </div>
-              <ul className="v-donut-legend">
-                {allocation.slice(0, 3).map((entry) => (
-                  <li key={entry.asset.id}>
-                    <i style={{ background: entry.asset.color }} />
-                    <span>{entry.asset.symbol}</span>
-                    <strong>{Math.round(entry.share * 100)}%</strong>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <div className="v-donut-empty">
-              <span className="v-donut v-donut--empty" />
-              <p>{hide ? 'Balances hidden' : 'Receive crypto to see your allocation.'}</p>
-              {!hide ? (
-                <Link to={receivePath()} className="btn btn--ghost btn--sm">
-                  Get an address
-                </Link>
-              ) : null}
+          <div className="v-allocation">
+            <div className="v-allocation__head">
+              <span>Allocation</span>
+              <span>{allocation.length ? `${allocation.length} holdings` : 'No holdings'}</span>
             </div>
-          )}
+            {allocation.length > 0 && !hide ? (
+              <>
+                <div className="v-allocation__bar" aria-hidden="true">
+                  {barSlices.map((slice) => (
+                    <i
+                      key={slice.key}
+                      style={{ width: `${slice.share * 100}%`, background: slice.color }}
+                      title={`${slice.label} ${Math.round(slice.share * 100)}%`}
+                    />
+                  ))}
+                </div>
+                <ul className="v-allocation__legend">
+                  {legend.map((entry) => (
+                    <li key={entry.key}>
+                      <i style={{ background: entry.color }} />
+                      <span>{entry.symbol}</span>
+                      <strong>{Math.round(entry.share * 100)}%</strong>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <div className="v-allocation__empty">
+                <p>{hide ? 'Balances are hidden.' : 'Receive crypto to see your allocation.'}</p>
+                {!hide ? (
+                  <Link to={receivePath()} className="v-text-button">
+                    Get an address <IconChevronRight size={14} />
+                  </Link>
+                ) : null}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -235,7 +237,11 @@ export function PortfolioPage() {
           <header className="v-card__header">
             <div>
               <h2>Assets</h2>
-              <p>{expanded ? `${rows.length} supported assets` : `${funded.length} with a balance`}</p>
+              <p>
+                {expanded
+                  ? `${rows.length} supported assets`
+                  : `${funded.length} with a balance`}
+              </p>
             </div>
             {empty.length > 0 && funded.length > 0 ? (
               <button
@@ -248,34 +254,58 @@ export function PortfolioPage() {
             ) : null}
           </header>
 
+          <div className="v-asset-table__head" aria-hidden="true">
+            <span>Asset</span>
+            <span>Network</span>
+            <span>Price</span>
+            <span>Holdings</span>
+            <span>Value</span>
+            <span />
+          </div>
+
           <ul className="v-asset-list">
-            {visible.map(({ asset, balance, fiat }) => (
-              <li key={asset.id}>
-                <Link to={assetPath(asset.id)} className="v-asset-row">
-                  <AssetIcon asset={asset} size={40} />
-                  <span className="v-asset-row__name">
-                    <strong>{asset.name}</strong>
-                    <small>{asset.symbol}</small>
-                  </span>
-                  <span className="v-asset-row__chain">
-                    {VAULT_CHAIN_BY_KEY[asset.chainKey].shortName}
-                  </span>
-                  <span className="v-asset-row__balance">
-                    <strong>{hide ? '••••' : formatTokenAmount(balance, asset.decimals, 6)}</strong>
-                    <small>
-                      {errors[asset.id]
-                        ? 'Balance unavailable'
-                        : hide
+            {visible.map(({ asset, balance, fiat }) => {
+              const quote = prices[asset.coingeckoId]
+              const chain = VAULT_CHAIN_BY_KEY[asset.chainKey]
+              return (
+                <li key={asset.id}>
+                  <Link to={assetPath(asset.id)} className="v-asset-row">
+                    <span className="v-asset-row__asset">
+                      <AssetIcon asset={asset} size={36} />
+                      <span className="v-asset-row__identity">
+                        <strong>{asset.symbol}</strong>
+                        <small>{asset.name}</small>
+                      </span>
+                    </span>
+                    <span className="v-asset-row__chain">{chain.shortName}</span>
+                    <span className="v-asset-row__price">
+                      {quote ? formatUsd(quote.usd) : '—'}
+                    </span>
+                    <span className="v-asset-row__balance">
+                      <strong>
+                        {hide ? '••••' : formatTokenAmount(balance, asset.decimals, 6)}
+                      </strong>
+                      <small>{asset.symbol}</small>
+                    </span>
+                    <span className="v-asset-row__value">
+                      <strong>
+                        {hide
                           ? '••••'
-                          : prices[asset.coingeckoId]
-                            ? formatUsd(fiat)
-                            : 'No price'}
-                    </small>
-                  </span>
-                  <IconChevronRight size={16} className="v-asset-row__chevron" />
-                </Link>
-              </li>
-            ))}
+                          : errors[asset.id]
+                            ? '—'
+                            : formatUsd(fiat)}
+                      </strong>
+                      <small className="v-asset-row__value-sub">
+                        {hide
+                          ? '••••'
+                          : `${formatTokenAmount(balance, asset.decimals, 6)} ${asset.symbol}`}
+                      </small>
+                    </span>
+                    <IconChevronRight size={15} className="v-asset-row__chevron" />
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
 
           {loading && funded.length === 0 ? (
@@ -291,9 +321,12 @@ export function PortfolioPage() {
           <section className="v-card v-wallet-card">
             <div className="v-card__header">
               <div>
-                <h2>This wallet</h2>
-                <p>One phrase, every account</p>
+                <h2>Vault</h2>
+                <p>Local to this browser</p>
               </div>
+              <span className="v-live-status">
+                <i /> Unlocked
+              </span>
             </div>
             <ul className="v-fact-list">
               <li>
@@ -301,14 +334,14 @@ export function PortfolioPage() {
                 <strong>AES-256-GCM</strong>
               </li>
               <li>
-                <span>Key derivation</span>
-                <strong>BIP-39 / BIP-44 / BIP-84</strong>
+                <span>Recovery</span>
+                <strong>BIP-39 phrase</strong>
               </li>
               <li>
                 <span>Auto-lock</span>
                 <strong>
                   {settings.autoLockMinutes === 0
-                    ? 'Never'
+                    ? 'Off'
                     : `${settings.autoLockMinutes} min`}
                 </strong>
               </li>
@@ -318,7 +351,7 @@ export function PortfolioPage() {
               </li>
             </ul>
             <Link to="/app/settings" className="v-card-link">
-              <IconLock size={15} /> Security &amp; recovery <IconChevronRight size={15} />
+              <IconLock size={14} /> Security &amp; recovery <IconChevronRight size={14} />
             </Link>
           </section>
 
@@ -326,7 +359,7 @@ export function PortfolioPage() {
             <div className="v-card__header">
               <div>
                 <h2>Networks</h2>
-                <p>{VAULT_CHAINS.length} mainnets supported</p>
+                <p>{VAULT_CHAINS.length} mainnets</p>
               </div>
             </div>
             <div className="v-network-chips">
@@ -339,8 +372,8 @@ export function PortfolioPage() {
             </div>
             {addresses ? (
               <p className="v-small v-muted">
-                Assets on unsupported networks are not shown. Always verify the network
-                before sending.
+                Always confirm the network before sending. Assets sent on another chain
+                cannot be recovered here.
               </p>
             ) : null}
           </section>

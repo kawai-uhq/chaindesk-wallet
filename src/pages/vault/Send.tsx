@@ -434,12 +434,9 @@ export function SendPage({ route }: { route: VaultRoute }) {
     <div className="v-page v-send-page">
       <header className="v-page__header">
         <div>
-          <span className="eyebrow">Mainnet transfer</span>
+          <span className="eyebrow">Send</span>
           <h1>Send crypto</h1>
-          <p>
-            Transactions are signed on this device with your derived key. Verify every
-            address before confirming.
-          </p>
+          <p>Signed on this device. Check the network and recipient before you confirm.</p>
         </div>
         {stage === 'confirm' ? (
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStage('form')}>

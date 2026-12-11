@@ -7,7 +7,6 @@ import {
   IconCheck,
   IconDownload,
   IconKey,
-  IconLock,
   IconShield,
   IconWallet,
   LogoMark,
@@ -28,7 +27,22 @@ import { useVault } from '../../state/VaultContext'
 type Step = 'welcome' | 'phrase' | 'verify' | 'import' | 'password'
 type Mode = 'create' | 'import'
 
-const CHAIN_BADGES = ['BTC', 'LTC', 'ETH', 'SOL', 'TRX', 'USDT', 'USDC']
+const CHAIN_SUMMARY = 'Bitcoin, Litecoin, Ethereum, Solana, Tron + 6 more'
+
+function StepMeter({ current, total }: { current: number; total: number }) {
+  return (
+    <div className="v-stepper">
+      <span className="v-stepper__bars" aria-hidden="true">
+        {Array.from({ length: total }, (_, index) => (
+          <i key={index} className={index <= current ? 'is-done' : ''} />
+        ))}
+      </span>
+      <small>
+        Step {current + 1} of {total}
+      </small>
+    </div>
+  )
+}
 
 export function OnboardingPage() {
   const { createWallet } = useVault()
@@ -136,132 +150,156 @@ export function OnboardingPage() {
     }
   }
 
+  const current =
+    mode === 'create'
+      ? step === 'phrase'
+        ? 0
+        : step === 'verify'
+          ? 1
+          : 2
+      : step === 'password'
+        ? 1
+        : 0
+  const total = mode === 'create' ? 3 : 2
+
   return (
     <div className="v-onboard">
       <aside className="v-onboard__aside">
         <div className="v-brand v-onboard__brand">
           <span className="v-brand__mark">
-            <LogoMark size={36} />
+            <LogoMark size={30} />
           </span>
           <span className="v-brand__text">
             <strong>ChainDesk</strong>
-            <small>self-custody wallet</small>
+            <small>Multichain wallet</small>
           </span>
         </div>
 
         <div className="v-onboard__pitch">
-          <span className="eyebrow">Non-custodial · local signing</span>
+          <span className="eyebrow">A private wallet for public chains</span>
           <h1>
-            Your keys.
+            A wallet that
             <br />
-            <span className="gradient-text">Every chain.</span>
+            <em>stays yours.</em>
           </h1>
           <p>
-            One encrypted vault for Bitcoin, Litecoin, Ethereum and L2s, Solana, Tron,
-            USDT and USDC. Generated and signed on this device — never on a server.
+            Eleven networks, one recovery phrase. Keys are created, encrypted and used
+            to sign on this device.
           </p>
-          <ul className="v-onboard__features">
-            <li>
-              <span><IconShield size={16} /></span>
-              AES-256-GCM vault with 600,000-round PBKDF2
-            </li>
-            <li>
-              <span><IconKey size={16} /></span>
-              One BIP-39 recovery phrase derives every account
-            </li>
-            <li>
-              <span><IconLock size={16} /></span>
-              No accounts, no telemetry, no cloud sync
-            </li>
-          </ul>
+          <div className="v-onboard__facts">
+            <div>
+              <span>Networks</span>
+              <strong>{CHAIN_SUMMARY}</strong>
+            </div>
+            <div>
+              <span>Security</span>
+              <strong>AES-256-GCM, local only</strong>
+            </div>
+            <div>
+              <span>Recovery</span>
+              <strong>One BIP-39 phrase for every account</strong>
+            </div>
+          </div>
         </div>
 
-        <div className="v-onboard__chains" aria-label="Supported networks">
-          {CHAIN_BADGES.map((symbol) => (
-            <span key={symbol}>{symbol}</span>
-          ))}
-          <small>+ EVM L2s</small>
+        <div className="v-onboard__foot">
+          <span>Non-custodial</span>
+          <span>No accounts</span>
+          <span>No telemetry</span>
         </div>
-        <p className="v-onboard__fine">Built for mainnet. Real assets, real responsibility.</p>
       </aside>
 
       <section className="v-onboard__panel">
         <div className="v-onboard__card">
+          <div className="v-onboard__mobile-brand">
+            <LogoMark size={30} />
+            <strong>ChainDesk</strong>
+          </div>
+
           {step === 'welcome' ? (
             <>
-              <div className="v-onboard__mobile-brand">
-                <LogoMark size={36} />
-                <strong>ChainDesk</strong>
-              </div>
               <span className="eyebrow">Get started</span>
-              <h2>Create or restore your wallet</h2>
-              <p className="v-muted">
-                Your recovery phrase is encrypted locally with a password you choose.
-                ChainDesk never sees it and cannot recover it for you.
+              <h2>Set up your wallet</h2>
+              <p className="v-onboard__lede">
+                Create a new vault or restore one you already use. Everything stays on
+                this device.
               </p>
 
               <div className="v-create-card">
-                <span className="v-create-card__icon"><IconWallet size={22} /></span>
-                <div className="v-create-card__body">
-                  <strong>Create a new wallet</strong>
-                  <span>Generate a fresh recovery phrase</span>
+                <div className="v-create-card__head">
+                  <span className="v-create-card__icon">
+                    <IconWallet size={20} />
+                  </span>
+                  <div>
+                    <strong>New wallet</strong>
+                    <span>Generate a fresh recovery phrase</span>
+                  </div>
                 </div>
-                <div className="v-segmented" role="group" aria-label="Recovery phrase length">
-                  {[12, 24].map((count) => (
-                    <button
-                      key={count}
-                      type="button"
-                      className={wordCount === count ? 'is-active' : ''}
-                      onClick={() => setWordCount(count as 12 | 24)}
-                    >
-                      {count}
-                    </button>
-                  ))}
+                <div className="v-create-card__foot">
+                  <div className="v-segmented" role="group" aria-label="Recovery phrase length">
+                    {[12, 24].map((count) => (
+                      <button
+                        key={count}
+                        type="button"
+                        className={wordCount === count ? 'is-active' : ''}
+                        onClick={() => setWordCount(count as 12 | 24)}
+                      >
+                        {count} words
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn--primary" onClick={beginCreate}>
+                    Create wallet <IconArrowRight size={15} />
+                  </button>
                 </div>
-                <button type="button" className="btn btn--primary" onClick={beginCreate}>
-                  Create <IconArrowRight size={16} />
+              </div>
+
+              <div className="v-onboard__options">
+                <button type="button" className="v-choice" onClick={beginImport}>
+                  <span className="v-choice__icon">
+                    <IconKey size={18} />
+                  </span>
+                  <span>
+                    <strong>Restore with a recovery phrase</strong>
+                    <small>Import a 12–24 word BIP-39 backup</small>
+                  </span>
+                  <IconArrowRight size={16} />
+                </button>
+
+                <button
+                  type="button"
+                  className="v-choice"
+                  onClick={() => setRestoreOpen(true)}
+                >
+                  <span className="v-choice__icon">
+                    <IconDownload size={18} />
+                  </span>
+                  <span>
+                    <strong>Open an encrypted backup</strong>
+                    <small>Restore from a ChainDesk .json vault file</small>
+                  </span>
+                  <IconArrowRight size={16} />
                 </button>
               </div>
 
-              <button type="button" className="v-choice" onClick={beginImport}>
-                <span className="v-choice__icon"><IconKey size={20} /></span>
-                <span>
-                  <strong>I already have a recovery phrase</strong>
-                  <small>Import a 12–24 word BIP-39 backup</small>
-                </span>
-                <IconArrowRight size={17} />
-              </button>
-
-              <button
-                type="button"
-                className="v-choice v-choice--subtle"
-                onClick={() => setRestoreOpen(true)}
-              >
-                <span className="v-choice__icon"><IconDownload size={20} /></span>
-                <span>
-                  <strong>Restore an encrypted backup</strong>
-                  <small>Open a ChainDesk .json vault file</small>
-                </span>
-                <IconArrowRight size={17} />
-              </button>
-
-              <div className="v-onboard__trust">
-                <IconShield size={15} />
-                <span>Non-custodial. No server. No tracking. Open the vault after you lock it with your password.</span>
-              </div>
+              <p className="v-onboard__trust">
+                <IconShield size={14} />
+                <span>No accounts, no tracking, and no server copy of your keys.</span>
+              </p>
             </>
           ) : null}
 
           {step === 'phrase' ? (
             <>
               <button type="button" className="v-back" onClick={backToWelcome}>
-                <IconArrowLeft size={16} /> Back
+                <IconArrowLeft size={15} /> Back
               </button>
-              <span className="eyebrow">Step 1 of 3 · Recovery phrase</span>
+              <StepMeter current={current} total={total} />
+              <span className="eyebrow">Recovery phrase</span>
               <h2>Write down these {words.length} words</h2>
-              <p className="v-muted">
-                This is the only way to restore your wallet. Write it on paper, in order,
-                and keep it offline. Never photograph it or paste it into a website.
+              <p className="v-onboard__lede">
+                Write them on paper, in order. This is the only backup that can restore
+                the wallet if you lose this device.
               </p>
 
               <div className="v-word-grid" aria-label="Recovery phrase words">
@@ -275,14 +313,16 @@ export function OnboardingPage() {
 
               <div className="v-phrase-actions">
                 <CopyButton value={phrase} label="Copy recovery phrase" />
-                <span className="v-muted v-small">Tap the copy icon only if you are offline.</span>
+                <span className="v-muted v-small">
+                  Copy only if you are offline and alone.
+                </span>
               </div>
 
               <div className="v-callout v-callout--warning">
-                <IconAlert size={17} />
+                <IconAlert size={16} />
                 <span>
-                  Anyone with these words can take your funds. ChainDesk support will
-                  never ask for them.
+                  Anyone who sees these words can move your funds. Never share them or
+                  type them into another website.
                 </span>
               </div>
 
@@ -305,7 +345,7 @@ export function OnboardingPage() {
                   setStep('verify')
                 }}
               >
-                Verify my backup <IconArrowRight size={17} />
+                Verify my backup <IconArrowRight size={16} />
               </button>
             </>
           ) : null}
@@ -313,11 +353,12 @@ export function OnboardingPage() {
           {step === 'verify' ? (
             <>
               <button type="button" className="v-back" onClick={() => setStep('phrase')}>
-                <IconArrowLeft size={16} /> Back
+                <IconArrowLeft size={15} /> Back
               </button>
-              <span className="eyebrow">Step 2 of 3 · Verification</span>
+              <StepMeter current={current} total={total} />
+              <span className="eyebrow">Verification</span>
               <h2>Confirm your backup</h2>
-              <p className="v-muted">
+              <p className="v-onboard__lede">
                 Enter the three requested words exactly as they appear in your phrase.
               </p>
 
@@ -349,7 +390,7 @@ export function OnboardingPage() {
                 className="btn btn--primary btn--lg v-submit"
                 onClick={verifyBackup}
               >
-                Continue <IconArrowRight size={17} />
+                Continue <IconArrowRight size={16} />
               </button>
             </>
           ) : null}
@@ -357,13 +398,14 @@ export function OnboardingPage() {
           {step === 'import' ? (
             <>
               <button type="button" className="v-back" onClick={backToWelcome}>
-                <IconArrowLeft size={16} /> Back
+                <IconArrowLeft size={15} /> Back
               </button>
-              <span className="eyebrow">Restore · Recovery phrase</span>
+              <StepMeter current={current} total={total} />
+              <span className="eyebrow">Restore</span>
               <h2>Enter your recovery phrase</h2>
-              <p className="v-muted">
-                Type or paste the words in the correct order. They are used locally to
-                derive your accounts and are never sent anywhere.
+              <p className="v-onboard__lede">
+                Type or paste the words in order. They are used only on this device and
+                are never sent anywhere.
               </p>
 
               <label className="field">
@@ -399,7 +441,7 @@ export function OnboardingPage() {
                 disabled={!importValid}
                 onClick={reviewImport}
               >
-                Continue <IconArrowRight size={17} />
+                Continue <IconArrowRight size={16} />
               </button>
             </>
           ) : null}
@@ -411,15 +453,14 @@ export function OnboardingPage() {
                 className="v-back"
                 onClick={() => setStep(mode === 'create' ? 'verify' : 'import')}
               >
-                <IconArrowLeft size={16} /> Back
+                <IconArrowLeft size={15} /> Back
               </button>
-              <span className="eyebrow">
-                {mode === 'create' ? 'Step 3 of 3' : 'Last step'} · Encryption
-              </span>
+              <StepMeter current={current} total={total} />
+              <span className="eyebrow">Encryption</span>
               <h2>Protect your vault</h2>
-              <p className="v-muted">
-                This password encrypts the recovery phrase on this device. It is not sent
-                to ChainDesk and cannot be reset by anyone but you.
+              <p className="v-onboard__lede">
+                Choose a password that encrypts the recovery phrase on this device. It
+                cannot be reset for you.
               </p>
 
               <PasswordField
@@ -448,11 +489,10 @@ export function OnboardingPage() {
               {formError ? <p className="form-error">{formError}</p> : null}
 
               <div className="v-callout">
-                <IconShield size={17} />
+                <IconShield size={16} />
                 <span>
-                  Your phrase is sealed with AES-256-GCM and a key stretched with
-                  PBKDF2-HMAC-SHA256 (600,000 rounds). If you forget the password, restore
-                  with your recovery phrase or encrypted backup.
+                  Encrypted with AES-256-GCM and PBKDF2-HMAC-SHA256. If you forget this
+                  password, restore with your recovery phrase or encrypted backup.
                 </span>
               </div>
 
@@ -463,7 +503,7 @@ export function OnboardingPage() {
                 onClick={() => void finish()}
               >
                 {busy ? 'Encrypting vault…' : mode === 'create' ? 'Create wallet' : 'Restore wallet'}
-                {busy ? null : <IconCheck size={17} />}
+                {busy ? null : <IconCheck size={16} />}
               </button>
             </>
           ) : null}
