@@ -1,0 +1,17 @@
+{
+  "name": "ChainDesk",
+  "short_name": "ChainDesk",
+  "description": "Non-custodial multichain dashboard for EVM testnets and Solana devnet.",
+  "start_url": "/#/app",
+  "display": "standalone",
+  "background_color": "#07130f",
+  "theme_color": "#07130f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
