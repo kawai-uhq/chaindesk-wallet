@@ -1,7 +1,7 @@
 {
   "name": "ChainDesk",
   "short_name": "ChainDesk",
-  "description": "Non-custodial multichain dashboard for EVM testnets and Solana devnet.",
+  "description": "Non-custodial multichain wallet with a locally encrypted BIP-39 vault.",
   "start_url": "/#/app",
   "display": "standalone",
   "background_color": "#07130f",

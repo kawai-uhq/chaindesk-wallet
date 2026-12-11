@@ -7,6 +7,7 @@ import {
   mainnet,
   sepolia,
 } from 'viem/chains'
+import { MAINNET_SENDS_ENABLED } from './sendPolicy'
 
 export type ChainKind = 'evm' | 'solana'
 export type EvmChainKey =
@@ -220,11 +221,12 @@ export function isSolanaChain(chain: AppChain): chain is SolanaChainConfig {
 }
 
 /**
- * Sending is only possible on testnets in v1. Mainnet networks are shipped
- * read-only on purpose; the guard is also enforced in the send pages.
+ * Sending is enabled on every supported network. The primary vault flow signs
+ * locally from the encrypted BIP-39 vault; the legacy flow asks the connected
+ * external wallet to sign.
  */
 export function isSendEnabled(chain: AppChain): boolean {
-  return chain.testnet
+  return chain.testnet || MAINNET_SENDS_ENABLED
 }
 
 export function explorerTxUrl(chain: AppChain, hash: string): string {

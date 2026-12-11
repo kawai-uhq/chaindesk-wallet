@@ -1,29 +1,45 @@
-import { AppLayout } from './components/AppLayout'
+import { LogoMark } from './components/Icons'
+import { Spinner } from './components/Spinner'
 import { ThemeEffects } from './components/ThemeEffects'
-import { useRoute, type Route } from './router'
-import { ActivityPage } from './pages/Activity'
-import { LandingPage } from './pages/Landing'
-import { NotFoundPage } from './pages/NotFound'
-import { OverviewPage } from './pages/Overview'
-import { ReceivePage } from './pages/Receive'
-import { SendPage } from './pages/Send'
-import { SettingsPage } from './pages/Settings'
-import { AppDataProvider } from './state/AppDataContext'
+import { VaultLayout } from './components/vault/VaultLayout'
+import { OnboardingPage } from './pages/vault/Onboarding'
+import { UnlockPage } from './pages/vault/Unlock'
+import { PortfolioPage } from './pages/vault/Portfolio'
+import { AssetDetailPage } from './pages/vault/AssetDetail'
+import { SendPage } from './pages/vault/Send'
+import { ReceivePage } from './pages/vault/Receive'
+import { ActivityPage } from './pages/vault/Activity'
+import { SettingsPage } from './pages/vault/Settings'
+import { ActivityProvider } from './state/ActivityContext'
+import { PortfolioProvider } from './state/PortfolioContext'
 import { PreferencesProvider } from './state/PreferencesContext'
-import { RefreshProvider } from './state/RefreshContext'
 import { ToastProvider } from './state/ToastContext'
-import { EvmProvider } from './wallet/EvmProvider'
-import { SolanaProvider } from './wallet/SolanaProvider'
-import { WalletUiProvider } from './wallet/WalletUiContext'
+import { VaultProvider, useVault } from './state/VaultContext'
+import { Link, useVaultRoute, type VaultRoute } from './vault/router'
 
-function pageForRoute(route: Route) {
+function NotFoundPage() {
+  return (
+    <div className="v-page">
+      <div className="v-empty v-empty--page">
+        <span className="v-empty__icon">404</span>
+        <h1>Page not found</h1>
+        <p>The route you opened does not exist in this wallet.</p>
+        <Link to="/app" className="btn btn--primary">Back to portfolio</Link>
+      </div>
+    </div>
+  )
+}
+
+function pageForRoute(route: VaultRoute) {
   switch (route.name) {
-    case 'overview':
-      return <OverviewPage />
+    case 'portfolio':
+      return <PortfolioPage />
+    case 'asset':
+      return <AssetDetailPage route={route} />
     case 'send':
-      return <SendPage />
+      return <SendPage route={route} />
     case 'receive':
-      return <ReceivePage />
+      return <ReceivePage route={route} />
     case 'activity':
       return <ActivityPage />
     case 'settings':
@@ -33,32 +49,45 @@ function pageForRoute(route: Route) {
   }
 }
 
-function Shell() {
-  const route = useRoute()
+function VaultShell() {
+  const { status } = useVault()
+  const route = useVaultRoute()
 
-  if (route.name === 'landing') {
-    return <LandingPage />
+  if (status === 'loading') {
+    return (
+      <div className="v-boot" role="status" aria-live="polite">
+        <span className="v-boot__mark">
+          <span className="v-brand__mark v-brand__mark--boot"><LogoMark size={48} /></span>
+        </span>
+        <Spinner label="Opening encrypted vault" />
+        <p>Opening your encrypted vault…</p>
+      </div>
+    )
   }
 
-  return <AppLayout route={route}>{pageForRoute(route)}</AppLayout>
+  if (status === 'unconfigured') {
+    return <OnboardingPage />
+  }
+
+  if (status === 'locked') {
+    return <UnlockPage />
+  }
+
+  return <VaultLayout route={route}>{pageForRoute(route)}</VaultLayout>
 }
 
 export default function App() {
   return (
     <PreferencesProvider>
       <ToastProvider>
-        <EvmProvider>
-          <SolanaProvider>
-            <RefreshProvider>
-              <AppDataProvider>
-                <WalletUiProvider>
-                  <ThemeEffects />
-                  <Shell />
-                </WalletUiProvider>
-              </AppDataProvider>
-            </RefreshProvider>
-          </SolanaProvider>
-        </EvmProvider>
+        <VaultProvider>
+          <PortfolioProvider>
+            <ActivityProvider>
+              <ThemeEffects />
+              <VaultShell />
+            </ActivityProvider>
+          </PortfolioProvider>
+        </VaultProvider>
       </ToastProvider>
     </PreferencesProvider>
   )

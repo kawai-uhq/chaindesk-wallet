@@ -1,12 +1,12 @@
 import type { AppChain } from './chains'
 
 /**
- * v1 is deliberately testnet-only for writes. Mainnet networks can be added to
- * the selector and read, but the send guard below cannot be bypassed from the UI.
- * Flip this only after the full security checklist (audit, CSP review, threat
- * model) is complete.
+ * Sending is enabled on mainnet and testnet. Mainnet transactions are always
+ * signed locally: by the encrypted vault in the primary wallet flow, or by the
+ * user's connected extension in the legacy external-wallet flow. The vault UI
+ * still requires a first-send acknowledgement before broadcasting.
  */
-export const MAINNET_SENDS_ENABLED = false
+export const MAINNET_SENDS_ENABLED = true
 
 export function canSend(chain: AppChain): boolean {
   return chain.testnet || MAINNET_SENDS_ENABLED

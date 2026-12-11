@@ -62,18 +62,18 @@ describe('chain registry', () => {
   })
 })
 
-describe('read-only mainnet policy', () => {
-  it('enables sends on testnets only', () => {
+describe('mainnet send policy', () => {
+  it('enables sends on every supported network', () => {
     for (const chain of ALL_CHAINS) {
-      expect(canSend(chain)).toBe(chain.testnet)
-      expect(isSendEnabled(chain)).toBe(chain.testnet)
+      expect(canSend(chain)).toBe(true)
+      expect(isSendEnabled(chain)).toBe(true)
+      expect(sendDisabledReason(chain)).toBeNull()
     }
   })
 
-  it('blocks every mainnet chain', () => {
-    for (const chain of ALL_CHAINS.filter((entry) => !entry.testnet)) {
-      expect(canSend(chain)).toBe(false)
-      expect(sendDisabledReason(chain)).toMatch(/read-only/i)
+  it('keeps testnet sends available', () => {
+    for (const chain of ALL_CHAINS.filter((entry) => entry.testnet)) {
+      expect(canSend(chain)).toBe(true)
     }
   })
 
@@ -84,9 +84,9 @@ describe('read-only mainnet policy', () => {
     expect(canSend(getChainByKey('solana-devnet'))).toBe(true)
   })
 
-  it('blocks Ethereum, Base, Arbitrum One, and Solana mainnet', () => {
+  it('allows Ethereum, Base, Arbitrum One, and Solana mainnet', () => {
     for (const key of ['ethereum', 'base', 'arbitrum', 'solana-mainnet'] as const) {
-      expect(canSend(getChainByKey(key))).toBe(false)
+      expect(canSend(getChainByKey(key))).toBe(true)
     }
   })
 })

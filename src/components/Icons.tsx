@@ -184,6 +184,31 @@ export const IconEye = (props: IconProps) => (
   </Icon>
 )
 
+export const IconEyeOff = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M3 3l18 18M10.6 6.2A9.9 9.9 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.4 3.9M6.2 6.3C3.6 8 2 12 2 12s3.5 6 10 6a9.8 9.8 0 0 0 4.1-.9" />
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+  </Icon>
+)
+
+export const IconArrowLeft = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M19 12H5M11 18l-6-6 6-6" />
+  </Icon>
+)
+
+export const IconChevronRight = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="m9 5 7 7-7 7" />
+  </Icon>
+)
+
+export const IconUpload = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 16V4M7 9l5-5 5 5M5 21h14" />
+  </Icon>
+)
+
 export const IconQr = (props: IconProps) => (
   <Icon {...props}>
     <rect x="3" y="3" width="6" height="6" rx="1" />

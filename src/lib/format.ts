@@ -128,6 +128,46 @@ export function isValidDecimalInput(input: string, decimals: number): boolean {
   return /^\d*\.?\d*$/.test(input) && (input.split('.')[1]?.length ?? 0) <= decimals
 }
 
+export function formatUsd(
+  value: number | null | undefined,
+  options: { compact?: boolean } = {},
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  const absolute = Math.abs(value)
+  if (options.compact && absolute >= 1_000_000) {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: 'USD',
+      notation: 'compact',
+      maximumFractionDigits: 2,
+    }).format(value)
+  }
+  const maximumFractionDigits = absolute >= 1 ? 2 : absolute >= 0.01 ? 4 : 6
+  return new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits,
+  }).format(value)
+}
+
+export function formatPercent(value: number | null | undefined, digits = 2): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  const sign = value > 0 ? '+' : ''
+  return `${sign}${value.toFixed(digits)}%`
+}
+
+export function formatFiatFromBase(
+  amount: bigint,
+  decimals: number,
+  usdPrice: number | null | undefined,
+): string {
+  if (usdPrice === null || usdPrice === undefined || !Number.isFinite(usdPrice)) return '—'
+  if (decimals < 0) return '—'
+  const units = Number(amount) / 10 ** decimals
+  return formatUsd(units * usdPrice)
+}
+
 /** Exact base-unit integer to a plain (no separators) decimal string for inputs. */
 export function toDecimalString(value: bigint, decimals: number): string {
   if (value < 0n) return '0'
