@@ -13,6 +13,7 @@ import {
   IconWallet,
   LogoMark,
 } from '../Icons'
+import { LayoutToggle } from './LayoutToggle'
 import { usePortfolio } from '../../state/PortfolioContext'
 import { useVault } from '../../state/VaultContext'
 import { VAULT_CHAINS } from '../../lib/vaultChains'
@@ -126,6 +127,9 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
             </span>
           </div>
           <div className="v-topbar__right">
+            <span className="l-topbar-toggle">
+              <LayoutToggle />
+            </span>
             {errorCount > 0 ? (
               <button
                 type="button"
@@ -165,6 +169,11 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
         </header>
 
         <main id="main" className="v-content" tabIndex={-1}>
+          {route.name === 'portfolio' ? (
+            <div className="l-page-toggle">
+              <LayoutToggle />
+            </div>
+          ) : null}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={route.path || 'app'}

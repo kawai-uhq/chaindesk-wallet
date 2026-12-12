@@ -230,8 +230,8 @@ async function loadTron(
     const native = assets.find((asset) => asset.kind === 'native')
     if (native) balances[native.id] = BigInt(Math.max(0, Math.floor(account?.balance ?? 0)))
 
-    const token = assets.find((asset) => asset.kind === 'trc20' && asset.contract)
-    if (token?.contract) {
+    for (const token of assets) {
+      if (token.kind !== 'trc20' || !token.contract) continue
       let amount = '0'
       for (const row of account?.trc20 ?? []) {
         const value = row[token.contract]

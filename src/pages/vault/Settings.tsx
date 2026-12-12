@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CopyButton } from '../../components/CopyButton'
 import { Modal } from '../../components/Modal'
 import { ThemeSwitcher } from '../../components/ThemeSwitcher'
+import { LayoutToggle } from '../../components/vault/LayoutToggle'
 import {
   IconAlert,
   IconArrowUpRight,
@@ -327,9 +328,13 @@ export function SettingsPage() {
           <header className="v-card__header">
             <div>
               <h2>Appearance</h2>
-              <p>Five themes, stored locally</p>
+              <p>Wallet style, plus five themes for Classic</p>
             </div>
           </header>
+          <div className="v-theme-row">
+            <LayoutToggle />
+          </div>
+          <div className="v-settings-divider" />
           <div className="v-theme-row">
             <ThemeSwitcher />
           </div>

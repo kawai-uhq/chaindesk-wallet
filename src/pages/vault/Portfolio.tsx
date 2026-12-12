@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   IconActivity,
@@ -12,6 +12,8 @@ import {
 } from '../../components/Icons'
 import { AssetIcon } from '../../components/vault/AssetIcon'
 import { AnimatedNumber } from '../../components/vault/AnimatedNumber'
+import { AuroraHero, PocketHero } from '../../components/vault/WalletHeroes'
+import { useLayout } from '../../lib/layouts'
 import { ASSETS, type AssetDefinition } from '../../lib/assets'
 import { formatPercent, formatTokenAmount, formatUsd } from '../../lib/format'
 import { VAULT_CHAINS, VAULT_CHAIN_BY_KEY } from '../../lib/vaultChains'
@@ -48,6 +50,8 @@ export function PortfolioPage() {
   } = usePortfolio()
   const { settings, addresses, vault, updateSettings } = useVault()
   const hide = settings.hideBalances
+  const layout = useLayout()
+  const [network, setNetwork] = useState('all')
 
   const rows = useMemo(
     () =>
@@ -75,7 +79,15 @@ export function PortfolioPage() {
         .slice(0, 6),
     [rows],
   )
-  const visible = funded.length > 0 ? funded : loading ? [] : preview
+  const fundedNetworks = VAULT_CHAINS.filter((chain) =>
+    funded.some((row) => row.asset.chainKey === chain.key),
+  )
+  // With nothing funded yet, the filter browses every network.
+  const filterChains = funded.length > 0 ? fundedNetworks : VAULT_CHAINS
+  const selected = filterChains.some((chain) => chain.key === network) ? network : 'all'
+  const listed = funded.length > 0 ? funded : loading ? [] : selected === 'all' ? preview : rows
+  const visible =
+    selected === 'all' ? listed : listed.filter((row) => row.asset.chainKey === selected)
   const errorCount = Object.keys(errors).length
 
   const values = useMemo(() => {
@@ -170,6 +182,23 @@ export function PortfolioPage() {
         </div>
       ) : null}
 
+      {layout !== 'classic' ? (
+        (() => {
+          const Hero = layout === 'aurora' ? AuroraHero : PocketHero
+          return (
+            <Hero
+              totalUsd={totalUsd}
+              change24h={change24h}
+              loading={loading}
+              hide={hide}
+              assetCount={funded.length}
+              networkCount={networksUsed}
+              slices={barSlices}
+              onToggleHide={() => updateSettings({ hideBalances: !hide })}
+            />
+          )
+        })()
+      ) : (
       <section className="v-hero">
         <div className="v-hero__main">
           <div className="v-hero__label">
@@ -289,6 +318,7 @@ export function PortfolioPage() {
           </div>
         </div>
       </section>
+      )}
 
       <div className="v-dashboard">
         <section className="v-card v-assets">
@@ -305,6 +335,23 @@ export function PortfolioPage() {
               Browse all {ASSETS.length} <IconChevronRight size={14} />
             </Link>
           </header>
+
+          <div className="l-filters" role="group" aria-label="Filter by network">
+            {[{ key: 'all', shortName: 'All networks' }, ...filterChains].map((chain) => (
+              <button
+                key={chain.key}
+                type="button"
+                className={selected === chain.key ? 'is-active' : ''}
+                aria-pressed={selected === chain.key}
+                onClick={() => setNetwork(chain.key)}
+              >
+                {selected === chain.key ? (
+                  <motion.i layoutId="l-filter" aria-hidden="true" />
+                ) : null}
+                <span>{chain.shortName}</span>
+              </button>
+            ))}
+          </div>
 
           <div className="v-asset-table__head" aria-hidden="true">
             <span>Asset</span>

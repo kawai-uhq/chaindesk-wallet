@@ -216,6 +216,8 @@ export async function sendUtxoTransfer(input: {
   fromAddress: string
   toAddress: string
   amount: bigint
+  /** The fee shown on the review screen. */
+  maxFee: bigint
   signal?: AbortSignal
 }): Promise<UtxoTransferResult> {
   assertMainnetUtxo(input.chain)
@@ -227,6 +229,9 @@ export async function sendUtxoTransfer(input: {
   const network = networkFor(input.chain)
   const info = await loadUtxoSpendInfo(input.chain, input.fromAddress, input.signal)
   const quote = quoteUtxoSpend(info.utxos, input.amount, info.feeRate)
+  if (quote.fee > input.maxFee) {
+    throw new Error('The network fee went up since you reviewed it. Go back and review again.')
+  }
   const selected = [...info.utxos]
     .sort((left, right) => right.value - left.value)
     .slice(0, quote.inputCount)

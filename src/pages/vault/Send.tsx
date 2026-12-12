@@ -19,7 +19,7 @@ import {
   parseTokenAmount,
   toDecimalString,
 } from '../../lib/format'
-import { quoteEvmTransfer, sendEvmTransfer } from '../../lib/sendEvm'
+import { quoteEvmTransfer, sendEvmTransfer, type EvmQuote } from '../../lib/sendEvm'
 import {
   loadUtxoSpendInfo,
   maxUtxoSpend,
@@ -48,6 +48,7 @@ interface ReviewQuote {
   feeDecimals: number
   feeLabel: string
   note?: string
+  evm?: EvmQuote
 }
 
 interface SendResult {
@@ -146,7 +147,7 @@ export function SendPage({ route }: { route: VaultRoute }) {
             to: target,
             amount: 1n,
           })
-          const max = balance - q.fee
+          const max = balance - (q.fee * 110n) / 100n
           if (max <= 0n) throw new Error('There is no spendable balance after the network fee.')
           setAmount(toDecimalString(max, asset.decimals))
         }
@@ -229,8 +230,8 @@ export function SendPage({ route }: { route: VaultRoute }) {
         `You need ${formatFee(fee, native.decimals, native.symbol)} on ${chain.shortName} to pay the network fee.`,
       )
     }
-    if (chain.family === 'tron' && nativeBalance < 1_000_000n) {
-      throw new Error('You need TRX in this wallet to pay TRC-20 energy. Add at least 1 TRX.')
+    if (chain.family === 'tron' && nativeBalance < 15_000_000n) {
+      throw new Error('TRC-20 transfers usually need about 15 TRX for energy. Add TRX first.')
     }
   }
 
@@ -268,6 +269,7 @@ export function SendPage({ route }: { route: VaultRoute }) {
           feeSymbol: native.symbol,
           feeDecimals: native.decimals,
           feeLabel: 'Network fee',
+          evm: spend,
           note: `Gas limit ${spend.gas.toString()} · max ${formatFee(spend.maxFeePerGas, 9, 'gwei')}`,
         }
         ensureFeeCovered(value, spend.fee)
@@ -335,16 +337,19 @@ export function SendPage({ route }: { route: VaultRoute }) {
           fromAddress: address,
           toAddress: to.trim(),
           amount: value,
+          maxFee: quote?.networkFee ?? 0n,
         })
         txid = sent.txid
         fee = sent.fee
       } else if (chain.family === 'evm') {
+        if (!quote?.evm) throw new Error('Review the transaction again.')
         const sent = await sendEvmTransfer({
           chain,
           asset,
           privateKey: deriveSecret('evm'),
           to: to.trim(),
           amount: value,
+          quote: quote.evm,
         })
         txid = sent.hash
         fee = quote?.networkFee ?? undefined

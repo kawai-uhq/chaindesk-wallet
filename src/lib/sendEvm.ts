@@ -6,6 +6,8 @@ import {
   erc20Abi,
   fallback,
   http,
+  parseAbi,
+  serializeTransaction,
   type Address,
   type Hash,
   type Hex,
@@ -20,6 +22,48 @@ export interface EvmQuote {
   fee: bigint
   maxFeePerGas: bigint
   maxPriorityFeePerGas?: bigint
+  /** True when the chain has no EIP-1559 fees and `maxFeePerGas` is a gas price. */
+  legacy: boolean
+  /** Extra data-posting fee on rollups, included in `fee`. */
+  l1Fee: bigint
+}
+
+/** getL1Fee(bytes) predeploys. */
+const L1_FEE_ORACLES: Partial<Record<string, Address>> = {
+  ...Object.fromEntries(
+    ['base', 'optimism', 'blast', 'mode', 'zora', 'unichain', 'worldchain', 'fraxtal', 'opbnb'].map(
+      (key) => [key, '0x420000000000000000000000000000000000000F' as Address],
+    ),
+  ),
+  scroll: '0x5300000000000000000000000000000000000002' as Address,
+}
+
+async function l1FeeFor(
+  client: PublicClient,
+  chain: VaultEvmChain,
+  request: { to: Address; value: bigint; data?: Hex },
+  gas: bigint,
+  maxFeePerGas: bigint,
+): Promise<bigint> {
+  const oracle = L1_FEE_ORACLES[chain.key]
+  if (!oracle) return 0n
+  const serialized = serializeTransaction({
+    ...request,
+    type: 'eip1559',
+    chainId: chain.viemChain.id,
+    gas,
+    nonce: 1,
+    maxFeePerGas,
+    maxPriorityFeePerGas: maxFeePerGas,
+  })
+  const fee = await client.readContract({
+    address: oracle,
+    abi: parseAbi(['function getL1Fee(bytes) view returns (uint256)']),
+    functionName: 'getL1Fee',
+    args: [serialized],
+  })
+  // Headroom for L1 price movement between review and inclusion.
+  return (fee * 125n) / 100n
 }
 
 export interface EvmTransferResult {
@@ -90,16 +134,22 @@ export async function quoteEvmTransfer(input: {
     client.estimateFeesPerGas().catch(() => null),
   ])
   let maxFeePerGas = fees?.maxFeePerGas
+  const legacy = maxFeePerGas === undefined
   let maxPriorityFeePerGas = fees?.maxPriorityFeePerGas
   if (maxFeePerGas === undefined) {
     const gasPrice = fees?.gasPrice ?? (await client.getGasPrice())
     maxFeePerGas = gasPrice
   }
+  // Unused gas is refunded, so a small buffer costs nothing extra.
+  const gasLimit = (gas * 120n) / 100n
+  const l1Fee = await l1FeeFor(client, input.chain, request, gasLimit, maxFeePerGas)
   return {
-    gas,
-    fee: gas * maxFeePerGas,
+    gas: gasLimit,
+    fee: gasLimit * maxFeePerGas + l1Fee,
     maxFeePerGas,
     maxPriorityFeePerGas,
+    legacy,
+    l1Fee,
   }
 }
 
@@ -109,6 +159,8 @@ export async function sendEvmTransfer(input: {
   privateKey: Uint8Array
   to: string
   amount: bigint
+  /** The reviewed quote, so the signed fee is the one the user saw. */
+  quote: EvmQuote
 }): Promise<EvmTransferResult> {
   if (input.asset.chainKey !== input.chain.key) {
     throw new Error('The asset does not belong to this network.')
@@ -121,6 +173,13 @@ export async function sendEvmTransfer(input: {
     transport: transportFor(input.chain),
   })
 
+  const fees = input.quote.legacy
+    ? { gas: input.quote.gas, gasPrice: input.quote.maxFeePerGas }
+    : {
+        gas: input.quote.gas,
+        maxFeePerGas: input.quote.maxFeePerGas,
+        maxPriorityFeePerGas: input.quote.maxPriorityFeePerGas,
+      }
   let hash: Hash
   if (input.asset.kind === 'native') {
     hash = await wallet.sendTransaction({
@@ -128,6 +187,7 @@ export async function sendEvmTransfer(input: {
       chain: input.chain.viemChain,
       to: input.to as Address,
       value: input.amount,
+      ...fees,
     })
   } else {
     if (!input.asset.contract) throw new Error('Token contract is missing.')
@@ -138,6 +198,7 @@ export async function sendEvmTransfer(input: {
       abi: erc20Abi,
       functionName: 'transfer',
       args: [input.to as Address, input.amount],
+      ...fees,
     })
   }
   return { hash }

@@ -3,6 +3,20 @@ import {
   arbitrum,
   avalanche,
   base,
+  celo,
+  mantle,
+  blast,
+  mode,
+  zora,
+  unichain,
+  worldchain,
+  fraxtal,
+  opBNB,
+  metis,
+  moonbeam,
+  cronos,
+  sonic,
+  berachain,
   bsc,
   gnosis,
   linea,
@@ -27,6 +41,20 @@ export type VaultEvmChainKey =
   | 'linea'
   | 'scroll'
   | 'zksync'
+  | 'celo'
+  | 'mantle'
+  | 'blast'
+  | 'mode'
+  | 'zora'
+  | 'unichain'
+  | 'worldchain'
+  | 'fraxtal'
+  | 'opbnb'
+  | 'metis'
+  | 'moonbeam'
+  | 'cronos'
+  | 'sonic'
+  | 'berachain'
 
 export type VaultChainKey = VaultEvmChainKey | 'bitcoin' | 'litecoin' | 'solana' | 'tron'
 
@@ -77,6 +105,33 @@ export type VaultChain =
   | VaultUtxoChain
   | VaultSolanaChain
   | VaultTronChain
+
+/** RPC and explorer URLs come from viem's maintained chain definitions. */
+function evmChain(
+  key: VaultEvmChainKey,
+  viemChain: ViemChain,
+  name: string,
+  shortName: string,
+  color: string,
+  nativeSymbol: string,
+  nativeName: string,
+  coingeckoId: string,
+): VaultEvmChain {
+  return {
+    key,
+    family: 'evm',
+    name,
+    shortName,
+    color,
+    nativeSymbol,
+    nativeName,
+    nativeDecimals: 18,
+    coingeckoId,
+    viemChain,
+    rpcUrls: [...viemChain.rpcUrls.default.http],
+    explorerUrl: (viemChain.blockExplorers?.default.url ?? '').replace(/\/$/, ''),
+  }
+}
 
 export const VAULT_CHAINS: VaultChain[] = [
   {
@@ -268,6 +323,20 @@ export const VAULT_CHAINS: VaultChain[] = [
     viemChain: zksync,
     rpcUrls: ['https://mainnet.era.zksync.io', 'https://zksync.drpc.org'],
   },
+  evmChain('celo', celo, 'Celo', 'Celo', '#fcff52', 'CELO', 'Celo', 'celo'),
+  evmChain('mantle', mantle, 'Mantle', 'Mantle', '#1f2a2a', 'MNT', 'Mantle', 'mantle'),
+  evmChain('blast', blast, 'Blast', 'Blast', '#b8b800', 'ETH', 'Ether', 'ethereum'),
+  evmChain('mode', mode, 'Mode', 'Mode', '#8aa300', 'ETH', 'Ether', 'ethereum'),
+  evmChain('zora', zora, 'Zora', 'Zora', '#2b5df0', 'ETH', 'Ether', 'ethereum'),
+  evmChain('unichain', unichain, 'Unichain', 'Unichain', '#f50db4', 'ETH', 'Ether', 'ethereum'),
+  evmChain('worldchain', worldchain, 'World Chain', 'World', '#333333', 'ETH', 'Ether', 'ethereum'),
+  evmChain('fraxtal', fraxtal, 'Fraxtal', 'Fraxtal', '#444444', 'ETH', 'Ether', 'ethereum'),
+  evmChain('opbnb', opBNB, 'opBNB', 'opBNB', '#f0b90b', 'BNB', 'BNB', 'binancecoin'),
+  evmChain('metis', metis, 'Metis', 'Metis', '#00b8cc', 'METIS', 'Metis', 'metis-token'),
+  evmChain('moonbeam', moonbeam, 'Moonbeam', 'Moonbeam', '#e1147b', 'GLMR', 'Glimmer', 'moonbeam'),
+  evmChain('cronos', cronos, 'Cronos', 'Cronos', '#1b4fa0', 'CRO', 'Cronos', 'crypto-com-chain'),
+  evmChain('sonic', sonic, 'Sonic', 'Sonic', '#2463eb', 'S', 'Sonic', 'sonic-3'),
+  evmChain('berachain', berachain, 'Berachain', 'Berachain', '#814625', 'BERA', 'Bera', 'berachain-bera'),
   {
     key: 'solana',
     family: 'solana',

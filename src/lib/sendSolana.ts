@@ -52,6 +52,13 @@ async function buildTransfer(input: {
   const conn = connection()
   const owner = Keypair.fromSeed(input.privateKey)
   const recipient = new PublicKey(input.to)
+  if (!PublicKey.isOnCurve(recipient.toBytes())) {
+    throw new Error('That is a program or token account, not a wallet address. Ask for the wallet address.')
+  }
+  const recipientAccount = await conn.getAccountInfo(recipient, 'confirmed')
+  if (recipientAccount && !recipientAccount.owner.equals(SystemProgram.programId)) {
+    throw new Error('That address belongs to a token or program account. Ask for the wallet address.')
+  }
   const transaction = new Transaction()
   let ataRent = 0n
   let needsAta = false
