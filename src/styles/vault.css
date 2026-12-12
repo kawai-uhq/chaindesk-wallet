@@ -101,7 +101,7 @@
 .v-brand__text small {
   margin-top: 0.15rem;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
 }
 
 .v-brand--mobile {
@@ -131,7 +131,7 @@
   border: 1px solid transparent;
   border-radius: 14px;
   color: var(--text);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 600;
   transition:
     background var(--speed) var(--ease),
@@ -294,7 +294,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--text-strong);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 650;
   box-shadow: 0 1px 2px var(--white-soft);
 }
@@ -309,7 +309,7 @@
 
 .v-topbar__context {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   white-space: nowrap;
 }
 
@@ -333,7 +333,7 @@
   border-radius: var(--radius-pill);
   background: var(--text-strong);
   color: var(--bg);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 650;
   transition:
     transform var(--speed) var(--ease),
@@ -409,7 +409,7 @@
   max-width: 62ch;
   margin-top: 0.45rem;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   line-height: 1.55;
 }
 
@@ -440,7 +440,7 @@
 
 .v-card__header h2 {
   color: var(--text-strong);
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   font-weight: 750;
   letter-spacing: -0.03em;
   line-height: 1.2;
@@ -449,13 +449,13 @@
 .v-card__header p {
   margin-top: 0.2rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   line-height: 1.45;
 }
 
 .v-card__title {
   color: var(--text-strong);
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 750;
   letter-spacing: -0.025em;
 }
@@ -486,7 +486,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
@@ -704,12 +704,12 @@
 
 .v-fact-list span {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
 }
 
 .v-fact-list strong {
   color: var(--text-strong);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 650;
   text-align: right;
 }
@@ -738,7 +738,7 @@
   border-radius: var(--radius-pill);
   background: var(--success-soft);
   color: var(--success);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -786,7 +786,7 @@
   border-radius: 12px;
   background: var(--surface-2);
   color: var(--text-strong);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
@@ -914,7 +914,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
@@ -959,7 +959,7 @@
   flex-wrap: wrap;
   margin-top: 0.7rem;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
 }
 
 .v-change {
@@ -970,7 +970,7 @@
   border-radius: var(--radius-pill);
   background: var(--success-soft);
   color: var(--success);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -991,7 +991,7 @@
 
 .v-change small {
   color: currentColor;
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   font-weight: 600;
   opacity: 0.7;
   text-transform: uppercase;
@@ -1026,7 +1026,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--text);
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 650;
   text-align: center;
 }
@@ -1087,12 +1087,12 @@
   justify-content: space-between;
   gap: 0.5rem;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .v-allocation__head span:first-child {
   color: var(--text-strong);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
@@ -1144,7 +1144,7 @@
   min-width: 0;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .v-allocation__legend i {
@@ -1164,7 +1164,7 @@
 .v-allocation__legend strong {
   margin-left: auto;
   color: var(--text-strong);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -1221,7 +1221,7 @@
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -1245,7 +1245,7 @@
   grid-template-columns: minmax(0, 1.7fr) 125px 155px 22px;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.78rem 1.35rem;
+  padding: 0.88rem 1.35rem;
   color: inherit;
   transition: background var(--speed) var(--ease);
 }
@@ -1270,7 +1270,7 @@
 
 .v-asset-row__identity strong {
   color: var(--text-strong);
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -1278,7 +1278,7 @@
 .v-asset-row__identity small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1291,13 +1291,13 @@
 
 .v-asset-row__price strong {
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
 }
 
 .v-asset-row__price small {
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-weight: 650;
 }
 
@@ -1310,14 +1310,14 @@
 
 .v-asset-row__value strong {
   color: var(--text-strong);
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
 .v-asset-row__value-sub {
   color: var(--muted);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2822,14 +2822,14 @@
 
 .v-settings-row strong {
   color: var(--text-strong);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 650;
 }
 
 .v-settings-row p {
   max-width: 42ch;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   line-height: 1.45;
 }
 
