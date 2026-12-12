@@ -18,11 +18,14 @@ and no cloud copy of your keys.
   `localStorage`.
 - **Real local signing** — Bitcoin, Litecoin, EVM, Solana and Tron keys are derived on demand from
   the vault mnemonic. Transactions are signed in the browser, not by a remote service.
-- **Eleven networks** — Bitcoin, Litecoin, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon,
-  Avalanche C-Chain, BNB Smart Chain, Solana and Tron, plus 44 curated native and token assets.
+- **Fifteen networks** — Bitcoin, Litecoin, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon,
+  Avalanche C-Chain, BNB Smart Chain, Gnosis, Linea, Scroll, ZKsync Era, Solana and Tron, plus 151
+  curated native and token assets.
 - **Friendly wallet UI** — a vault-first shell with onboarding, unlock, portfolio, asset detail,
-  send, receive, activity and settings screens. Warm off-white surfaces, large rounded cards,
-  self-hosted Instrument Sans, five themes and a responsive layout down to phones.
+  a searchable markets screen, send, receive, activity and settings. Warm off-white surfaces, large
+  rounded cards, self-hosted Instrument Sans, five themes and a responsive layout down to phones.
+  Motion-powered page transitions, staggered asset rows, animated allocation and balance count-ups
+  respect the operating system's reduced-motion setting.
 - **Live balances and prices** — UTXO balances from Esplora, EVM balances from public RPCs, Solana
   and Tron account data, and fiat values from CoinGecko. Refresh happens on unlock, every two
   minutes while the tab is visible, and on demand.
@@ -59,6 +62,10 @@ external-wallet flow, but the primary app is mainnet-first.
 | Polygon | EVM | POL | Yes | Public EVM RPC |
 | Avalanche C-Chain | EVM | AVAX | Yes | Public EVM RPC |
 | BNB Smart Chain | EVM | BNB | Yes | Public EVM RPC |
+| Gnosis | EVM | XDAI | Yes | Public EVM RPC |
+| Linea | EVM | ETH | Yes | Public EVM RPC |
+| Scroll | EVM | ETH | Yes | Public EVM RPC |
+| ZKsync Era | EVM | ETH | Yes | Public EVM RPC |
 | Solana | Solana | SOL | Yes | Public Solana RPC |
 | Tron | Tron | TRX | Yes | TronGrid |
 
@@ -68,7 +75,7 @@ All addresses use account index 0:
 | --- | --- |
 | Bitcoin (native SegWit) | `m/84'/0'/0'/0/0` |
 | Litecoin (native SegWit) | `m/84'/2'/0'/0/0` |
-| EVM (Ethereum, Base, Arbitrum, OP, Polygon, Avalanche, BSC) | `m/44'/60'/0'/0/0` |
+| EVM (Ethereum, Base, Arbitrum, OP, Polygon, Avalanche, BSC, Gnosis, Linea, Scroll, ZKsync) | `m/44'/60'/0'/0/0` |
 | Solana | `m/44'/501'/0'/0'` |
 | Tron | `m/44'/195'/0'/0/0` |
 
@@ -76,17 +83,25 @@ The same EVM address receives ETH and every ERC-20 on all supported EVM chains.
 
 ### Assets
 
-The registry ships 44 assets: the 11 native coins above, plus curated stablecoins and majors:
+The registry ships 151 assets across the fifteen networks: 15 native coins (ETH is native on seven
+networks), 42 stablecoins, 30 wrapped and staked assets, 29 governance tokens, 27 DeFi tokens and 8
+meme coins. Examples:
 
 - USDT, USDC and DAI on the supported EVM networks where verified contracts exist.
-- USDC and USDT on Solana; USDT on Tron.
-- WBTC on Ethereum, Arbitrum, OP Mainnet and Polygon; cbBTC on Base.
-- LINK, UNI and AAVE on Ethereum; ARB on Arbitrum; OP on OP Mainnet.
+- USDC and USDT on Solana; USDT and USDD on Tron.
+- WBTC on Ethereum, Arbitrum, OP Mainnet, Polygon, Linea and ZKsync Era; cbBTC on Base; BTC.b on
+  Avalanche.
+- wstETH on Ethereum, Base, Arbitrum, OP Mainnet and Linea; stETH and rETH on Ethereum; mSOL and
+  JitoSOL on Solana.
+- DeFi and governance majors such as AAVE, UNI, LINK, CRV, COMP, MKR, LDO, GMX, PENDLE, CAKE, JUP,
+  ONDO and ARB.
+- Meme coins such as PEPE, SHIB, BONK, WIF, BRETT, DEGEN, TOSHI and POPCAT.
 
-The list is intentionally curated and verified for decimals and mint addresses. “Every crypto” is
-not a finite feature: newer or long-tail tokens are not auto-discovered, and arbitrary token import
-is not exposed in the vault UI. Add assets in [`src/lib/assets.ts`](src/lib/assets.ts) after
-verifying the contract, decimals and CoinGecko id.
+The Markets screen reads the same registry and price cache as the portfolio, so it adds no extra
+network calls. The list is intentionally curated and verified for decimals, contracts and Coingecko
+ids. “Every crypto” is not a finite feature: newer or long-tail tokens are not auto-discovered, and
+arbitrary token import is not exposed in the vault UI. Add assets in
+[`src/lib/assets.ts`](src/lib/assets.ts) after verifying the contract, decimals and CoinGecko id.
 
 ---
 
@@ -257,7 +272,7 @@ src/
     sendTron.ts            TRX/TRC-20 creation, signing, broadcast
     vaultActivity.ts       Local activity persistence and status polling
     vaultValidation.ts     Per-family recipient validation
-  pages/vault/             Onboarding, Unlock, Portfolio, AssetDetail,
+  pages/vault/             Onboarding, Unlock, Portfolio, Markets, AssetDetail,
                            Send, Receive, Activity, Settings
   state/                   Vault, Portfolio, Activity, Preferences, Toast providers
   styles/                  global.css theme tokens + vault.css wallet screens
@@ -317,7 +332,7 @@ re-run `npm run audit` after dependency updates.
 **Is ChainDesk a wallet?** Yes. It generates or restores a BIP-39 vault, derives accounts, signs and
 broadcasts real transactions locally.
 
-**Can I send real funds?** Yes, on all eleven supported networks. Start with a small amount and
+**Can I send real funds?** Yes, on all fifteen supported networks. Start with a small amount and
 confirm the full address on the review screen.
 
 **Does it store my keys?** Only the password-encrypted vault record is stored. Private keys are

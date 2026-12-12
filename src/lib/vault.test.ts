@@ -33,7 +33,7 @@ import { parsePricePayload } from './prices'
 import { estimateVsize, quoteUtxoSpend, utxoFeeRateFromEstimates } from './sendUtxo'
 import { tronSignatureFromHash } from './sendTron'
 import { createActivityEntry } from './vaultActivity'
-import { VAULT_CHAIN_BY_KEY } from './vaultChains'
+import { VAULT_CHAINS, VAULT_CHAIN_BY_KEY } from './vaultChains'
 import { parseVaultRoute } from '../vault/router'
 import {
   associatedTokenAddress,
@@ -139,25 +139,29 @@ describe('vault encryption', () => {
 })
 
 describe('asset registry', () => {
-  it('has unique ids, valid chains and native assets for every chain', () => {
+  it('ships a broad catalog across every supported network', () => {
+    expect(ASSETS.length).toBeGreaterThanOrEqual(140)
     expect(new Set(ASSETS.map((asset) => asset.id)).size).toBe(ASSETS.length)
-    for (const chain of [
-      'bitcoin',
-      'litecoin',
-      'ethereum',
-      'base',
-      'arbitrum',
-      'optimism',
-      'polygon',
-      'avalanche',
-      'bsc',
-      'solana',
-      'tron',
-    ] as const) {
-      expect(nativeAssetForChain(chain).chainKey).toBe(chain)
+    for (const chain of VAULT_CHAINS) {
+      expect(nativeAssetForChain(chain.key).chainKey).toBe(chain.key)
+      const native = ASSETS.filter(
+        (asset) => asset.chainKey === chain.key && asset.kind === 'native',
+      )
+      expect(native).toHaveLength(1)
     }
     for (const asset of ASSETS) {
+      expect(VAULT_CHAIN_BY_KEY[asset.chainKey]).toBeDefined()
       if (asset.kind !== 'native') expect(asset.contract).toBeTruthy()
+    }
+  })
+
+  it('keeps token contracts unique within each network', () => {
+    const seen = new Set<string>()
+    for (const asset of ASSETS) {
+      if (!asset.contract) continue
+      const key = `${asset.chainKey}:${asset.contract.toLowerCase()}`
+      expect(seen.has(key)).toBe(false)
+      seen.add(key)
     }
   })
 })
@@ -317,6 +321,7 @@ describe('vault routes', () => {
     expect(send.name).toBe('send')
     expect(send.query.get('asset')).toBe('btc')
     expect(parseVaultRoute('#/app/receive').name).toBe('receive')
+    expect(parseVaultRoute('#/app/markets').name).toBe('markets')
     expect(parseVaultRoute('#/app/settings').name).toBe('settings')
     expect(parseVaultRoute('#/unknown').name).toBe('not-found')
   })

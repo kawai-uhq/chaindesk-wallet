@@ -14,6 +14,7 @@ import {
 import { PasswordField, PasswordStrength } from '../../components/vault/PasswordField'
 import { RestoreBackupModal } from '../../components/vault/RestoreBackupModal'
 import { passwordStrength, validateNewPassword } from '../../lib/vaultCrypto'
+import { VAULT_CHAINS } from '../../lib/vaultChains'
 import {
   generateRecoveryPhrase,
   isValidRecoveryPhrase,
@@ -27,7 +28,7 @@ import { useVault } from '../../state/VaultContext'
 type Step = 'welcome' | 'phrase' | 'verify' | 'import' | 'password'
 type Mode = 'create' | 'import'
 
-const CHAIN_SUMMARY = 'Bitcoin, Litecoin, Ethereum, Solana, Tron + 6 more'
+const CHAIN_SUMMARY = `Bitcoin, Litecoin, Ethereum, Solana, Tron + ${VAULT_CHAINS.length - 5} more`
 
 function StepMeter({ current, total }: { current: number; total: number }) {
   return (
@@ -183,7 +184,7 @@ export function OnboardingPage() {
             <em>stays yours.</em>
           </h1>
           <p>
-            Eleven networks, one recovery phrase. Keys are created, encrypted and used
+            Fifteen networks, one recovery phrase. Keys are created, encrypted and used
             to sign on this device.
           </p>
           <div className="v-onboard__facts">

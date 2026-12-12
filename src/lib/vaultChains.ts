@@ -4,9 +4,13 @@ import {
   avalanche,
   base,
   bsc,
+  gnosis,
+  linea,
   mainnet,
   optimism,
   polygon,
+  scroll,
+  zksync,
 } from 'viem/chains'
 
 export type VaultFamily = 'bitcoin' | 'litecoin' | 'evm' | 'solana' | 'tron'
@@ -19,6 +23,10 @@ export type VaultEvmChainKey =
   | 'polygon'
   | 'avalanche'
   | 'bsc'
+  | 'gnosis'
+  | 'linea'
+  | 'scroll'
+  | 'zksync'
 
 export type VaultChainKey = VaultEvmChainKey | 'bitcoin' | 'litecoin' | 'solana' | 'tron'
 
@@ -203,6 +211,62 @@ export const VAULT_CHAINS: VaultChain[] = [
     coingeckoId: 'binancecoin',
     viemChain: bsc,
     rpcUrls: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.binance.org'],
+  },
+  {
+    key: 'gnosis',
+    family: 'evm',
+    name: 'Gnosis',
+    shortName: 'Gnosis',
+    explorerUrl: 'https://gnosisscan.io',
+    color: '#04795b',
+    nativeSymbol: 'XDAI',
+    nativeName: 'xDAI',
+    nativeDecimals: 18,
+    coingeckoId: 'xdai',
+    viemChain: gnosis,
+    rpcUrls: ['https://rpc.gnosischain.com', 'https://gnosis-rpc.publicnode.com'],
+  },
+  {
+    key: 'linea',
+    family: 'evm',
+    name: 'Linea',
+    shortName: 'Linea',
+    explorerUrl: 'https://lineascan.build',
+    color: '#61dfff',
+    nativeSymbol: 'ETH',
+    nativeName: 'Ether',
+    nativeDecimals: 18,
+    coingeckoId: 'ethereum',
+    viemChain: linea,
+    rpcUrls: ['https://rpc.linea.build', 'https://linea-rpc.publicnode.com'],
+  },
+  {
+    key: 'scroll',
+    family: 'evm',
+    name: 'Scroll',
+    shortName: 'Scroll',
+    explorerUrl: 'https://scrollscan.com',
+    color: '#a67c52',
+    nativeSymbol: 'ETH',
+    nativeName: 'Ether',
+    nativeDecimals: 18,
+    coingeckoId: 'ethereum',
+    viemChain: scroll,
+    rpcUrls: ['https://rpc.scroll.io', 'https://scroll-rpc.publicnode.com'],
+  },
+  {
+    key: 'zksync',
+    family: 'evm',
+    name: 'ZKsync Era',
+    shortName: 'ZKsync',
+    explorerUrl: 'https://explorer.zksync.io',
+    color: '#8c8dfc',
+    nativeSymbol: 'ETH',
+    nativeName: 'Ether',
+    nativeDecimals: 18,
+    coingeckoId: 'ethereum',
+    viemChain: zksync,
+    rpcUrls: ['https://mainnet.era.zksync.io', 'https://zksync.drpc.org'],
   },
   {
     key: 'solana',

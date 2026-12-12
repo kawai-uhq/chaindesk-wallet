@@ -2,6 +2,7 @@ import { useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from '
 
 export type VaultRouteName =
   | 'portfolio'
+  | 'markets'
   | 'asset'
   | 'send'
   | 'receive'
@@ -47,6 +48,8 @@ export function parseVaultRoute(hash: string): VaultRoute {
       return segments[2]
         ? { name: 'asset', path, assetId: segments[2], query }
         : { name: 'portfolio', path, query }
+    case 'markets':
+      return { name: 'markets', path, query }
     case 'send':
       return { name: 'send', path, query }
     case 'receive':

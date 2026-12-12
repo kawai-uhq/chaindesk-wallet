@@ -1,9 +1,11 @@
+import { MotionConfig } from 'motion/react'
 import { LogoMark } from './components/Icons'
 import { Spinner } from './components/Spinner'
 import { VaultLayout } from './components/vault/VaultLayout'
 import { OnboardingPage } from './pages/vault/Onboarding'
 import { UnlockPage } from './pages/vault/Unlock'
 import { PortfolioPage } from './pages/vault/Portfolio'
+import { MarketsPage } from './pages/vault/Markets'
 import { AssetDetailPage } from './pages/vault/AssetDetail'
 import { SendPage } from './pages/vault/Send'
 import { ReceivePage } from './pages/vault/Receive'
@@ -33,6 +35,8 @@ function pageForRoute(route: VaultRoute) {
   switch (route.name) {
     case 'portfolio':
       return <PortfolioPage />
+    case 'markets':
+      return <MarketsPage />
     case 'asset':
       return <AssetDetailPage route={route} />
     case 'send':
@@ -77,16 +81,18 @@ function VaultShell() {
 
 export default function App() {
   return (
-    <PreferencesProvider>
-      <ToastProvider>
-        <VaultProvider>
-          <PortfolioProvider>
-            <ActivityProvider>
-              <VaultShell />
-            </ActivityProvider>
-          </PortfolioProvider>
-        </VaultProvider>
-      </ToastProvider>
-    </PreferencesProvider>
+    <MotionConfig reducedMotion="user">
+      <PreferencesProvider>
+        <ToastProvider>
+          <VaultProvider>
+            <PortfolioProvider>
+              <ActivityProvider>
+                <VaultShell />
+              </ActivityProvider>
+            </PortfolioProvider>
+          </VaultProvider>
+        </ToastProvider>
+      </PreferencesProvider>
+    </MotionConfig>
   )
 }

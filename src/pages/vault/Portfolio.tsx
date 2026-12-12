@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { motion } from 'motion/react'
 import {
   IconActivity,
   IconAlert,
@@ -10,6 +11,7 @@ import {
   IconSend,
 } from '../../components/Icons'
 import { AssetIcon } from '../../components/vault/AssetIcon'
+import { AnimatedNumber } from '../../components/vault/AnimatedNumber'
 import { ASSETS, type AssetDefinition } from '../../lib/assets'
 import { formatPercent, formatTokenAmount, formatUsd } from '../../lib/format'
 import { VAULT_CHAINS, VAULT_CHAIN_BY_KEY } from '../../lib/vaultChains'
@@ -46,7 +48,6 @@ export function PortfolioPage() {
   } = usePortfolio()
   const { settings, addresses, vault, updateSettings } = useVault()
   const hide = settings.hideBalances
-  const [showAll, setShowAll] = useState<boolean | null>(null)
 
   const rows = useMemo(
     () =>
@@ -63,9 +64,18 @@ export function PortfolioPage() {
   )
 
   const funded = rows.filter((row) => row.balance > 0n)
-  const empty = rows.filter((row) => row.balance === 0n)
-  const expanded = showAll ?? funded.length === 0
-  const visible = expanded ? rows : funded
+  const preview = useMemo(
+    () =>
+      rows
+        .filter(
+          (row, index, list) =>
+            list.findIndex((candidate) => candidate.asset.symbol === row.asset.symbol) ===
+            index,
+        )
+        .slice(0, 6),
+    [rows],
+  )
+  const visible = funded.length > 0 ? funded : loading ? [] : preview
   const errorCount = Object.keys(errors).length
 
   const values = useMemo(() => {
@@ -175,7 +185,13 @@ export function PortfolioPage() {
             </button>
           </div>
           <div className={`v-hero__value ${hide ? 'is-hidden' : ''}`.trim()}>
-            {hide ? '••••••' : loading ? '—' : formatUsd(totalUsd)}
+            {hide ? (
+              '••••••'
+            ) : loading ? (
+              '—'
+            ) : (
+              <AnimatedNumber value={totalUsd} format={formatUsd} />
+            )}
           </div>
           <div className="v-hero__meta">
             {change24h !== null && !hide ? (
@@ -218,26 +234,47 @@ export function PortfolioPage() {
             </div>
             {allocation.length > 0 && !hide ? (
               <>
-                <div
+                <motion.div
                   className="v-alloc-donut"
                   style={{ background: donut }}
                   role="img"
                   aria-label="Portfolio allocation by asset"
+                  initial={{ opacity: 0, scale: 0.88, rotate: -14 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 190, damping: 22 }}
                 >
                   <div className="v-alloc-donut__hole">
                     <strong>{allocation.length}</strong>
                     <small>assets</small>
                   </div>
-                </div>
-                <ul className="v-allocation__legend">
+                </motion.div>
+                <motion.ul
+                  className="v-allocation__legend"
+                  initial="hidden"
+                  animate="show"
+                  variants={{
+                    hidden: {},
+                    show: { transition: { staggerChildren: 0.055, delayChildren: 0.12 } },
+                  }}
+                >
                   {legend.map((entry) => (
-                    <li key={entry.key}>
+                    <motion.li
+                      key={entry.key}
+                      variants={{
+                        hidden: { opacity: 0, x: -7 },
+                        show: {
+                          opacity: 1,
+                          x: 0,
+                          transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                        },
+                      }}
+                    >
                       <i style={{ background: entry.color }} />
                       <span>{entry.symbol}</span>
                       <strong>{Math.round(entry.share * 100)}%</strong>
-                    </li>
+                    </motion.li>
                   ))}
-                </ul>
+                </motion.ul>
               </>
             ) : (
               <div className="v-allocation__empty">
@@ -259,20 +296,14 @@ export function PortfolioPage() {
             <div>
               <h2>Assets</h2>
               <p>
-                {expanded
-                  ? `${rows.length} supported assets`
-                  : `${funded.length} with a balance`}
+                {funded.length > 0
+                  ? `${funded.length} with a balance`
+                  : `Popular assets · ${ASSETS.length} supported`}
               </p>
             </div>
-            {empty.length > 0 && funded.length > 0 ? (
-              <button
-                type="button"
-                className="v-text-button"
-                onClick={() => setShowAll((current) => !(current ?? false))}
-              >
-                {expanded ? 'Hide zero balances' : `Show ${empty.length} more`}
-              </button>
-            ) : null}
+            <Link to="/app/markets" className="v-text-button">
+              Browse all {ASSETS.length} <IconChevronRight size={14} />
+            </Link>
           </header>
 
           <div className="v-asset-table__head" aria-hidden="true">
@@ -283,11 +314,20 @@ export function PortfolioPage() {
           </div>
 
           <ul className="v-asset-list">
-            {visible.map(({ asset, balance, fiat }) => {
+            {visible.map(({ asset, balance, fiat }, index) => {
               const quote = prices[asset.coingeckoId]
               const chain = VAULT_CHAIN_BY_KEY[asset.chainKey]
               return (
-                <li key={asset.id}>
+                <motion.li
+                  key={asset.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.26,
+                    delay: Math.min(index, 8) * 0.022,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
                   <Link to={assetPath(asset.id)} className="v-asset-row">
                     <span className="v-asset-row__asset">
                       <AssetIcon asset={asset} size={40} />
@@ -322,7 +362,7 @@ export function PortfolioPage() {
                     </span>
                     <IconChevronRight size={15} className="v-asset-row__chevron" />
                   </Link>
-                </li>
+                </motion.li>
               )
             })}
           </ul>

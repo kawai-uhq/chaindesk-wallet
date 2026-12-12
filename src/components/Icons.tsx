@@ -138,6 +138,20 @@ export const IconPlus = (props: IconProps) => (
   </Icon>
 )
 
+export const IconSearch = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </Icon>
+)
+
+export const IconTrending = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M3 17.5 8.5 12l3.5 3.5L21 6.5" />
+    <path d="M15 6.5h6v6" />
+  </Icon>
+)
+
 export const IconTrash = (props: IconProps) => (
   <Icon {...props}>
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />

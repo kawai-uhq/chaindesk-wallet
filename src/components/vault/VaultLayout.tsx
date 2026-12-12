@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import {
   IconActivity,
   IconEye,
@@ -8,6 +9,7 @@ import {
   IconRefresh,
   IconSend,
   IconSettings,
+  IconTrending,
   IconWallet,
   LogoMark,
 } from '../Icons'
@@ -22,6 +24,7 @@ import {
 
 const NAV: { name: VaultRouteName; to: string; label: string; icon: typeof IconWallet }[] = [
   { name: 'portfolio', to: '/app', label: 'Portfolio', icon: IconWallet },
+  { name: 'markets', to: '/app/markets', label: 'Markets', icon: IconTrending },
   { name: 'send', to: '/app/send', label: 'Send', icon: IconSend },
   { name: 'receive', to: '/app/receive', label: 'Receive', icon: IconReceive },
   { name: 'activity', to: '/app/activity', label: 'Activity', icon: IconActivity },
@@ -72,6 +75,14 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
                 className={`v-nav__link ${active ? 'is-active' : ''}`.trim()}
                 aria-current={active ? 'page' : undefined}
               >
+                {active ? (
+                  <motion.span
+                    layoutId="v-nav-active"
+                    className="v-nav__active"
+                    transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                    aria-hidden="true"
+                  />
+                ) : null}
                 <span className="v-nav__icon">
                   <Icon size={18} />
                 </span>
@@ -154,7 +165,18 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
         </header>
 
         <main id="main" className="v-content" tabIndex={-1}>
-          {children}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={route.path || 'app'}
+              className="v-route"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
 
         <nav className="v-mobile-nav" aria-label="Mobile navigation">
@@ -170,6 +192,14 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
                 className={`v-mobile-nav__link ${active ? 'is-active' : ''}`.trim()}
                 aria-current={active ? 'page' : undefined}
               >
+                {active ? (
+                  <motion.span
+                    layoutId="v-mobile-nav-active"
+                    className="v-mobile-nav__active"
+                    transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                    aria-hidden="true"
+                  />
+                ) : null}
                 <Icon size={20} />
                 <span>{item.label}</span>
               </Link>
