@@ -184,7 +184,7 @@ export function OnboardingPage() {
             <em>stays yours.</em>
           </h1>
           <p>
-            Fifteen networks, one recovery phrase. Keys are created, encrypted and used
+            {VAULT_CHAINS.length} networks, one recovery phrase. Keys are created, encrypted and used
             to sign on this device.
           </p>
           <div className="v-onboard__facts">

@@ -2,6 +2,7 @@ import { secp256k1 } from '@noble/curves/secp256k1.js'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js'
 import type { AssetDefinition } from './assets'
+import { verifyTronRawData } from './tronVerify'
 import { decodeTronAddress, isTronAddress } from './vaultValidation'
 import { VAULT_CHAIN_BY_KEY } from './vaultChains'
 
@@ -181,6 +182,28 @@ export function tronSignatureFromHash(
   return bytesToHex(signature)
 }
 
+function assertMatchesRequest(
+  tx: TronTransaction,
+  input: { asset: AssetDefinition; from: string; to: string; amount: bigint },
+): void {
+  const toHexAddress = (address: string) => {
+    const decoded = decodeTronAddress(address)
+    if (!decoded) throw new Error('Invalid TRON address.')
+    return bytesToHex(decoded)
+  }
+  const native = input.asset.kind === 'native'
+  verifyTronRawData(tx.raw_data_hex, {
+    owner: toHexAddress(input.from),
+    recipient: toHexAddress(input.to),
+    amount: input.amount,
+    contract: native ? null : toHexAddress(input.asset.contract ?? ''),
+    maxFeeLimit: native ? 0n : TRON_FEE_LIMIT_SUN,
+  })
+  if (bytesToHex(sha256(hexToBytes(tx.raw_data_hex))) !== tx.txID.toLowerCase()) {
+    throw new Error('TRON returned a mismatched transaction id. Nothing was signed.')
+  }
+}
+
 function signTransaction(tx: TronTransaction, privateKey: Uint8Array): string {
   if (privateKey.length !== 32) throw new Error('Invalid TRON signing key.')
   if (!/^[0-9a-fA-F]+$/.test(tx.raw_data_hex) || tx.raw_data_hex.length % 2 !== 0) {
@@ -202,6 +225,7 @@ export async function sendTronTransfer(input: {
     to: input.to,
     amount: input.amount,
   })
+  assertMatchesRequest(tx, input)
   const signature = signTransaction(tx, input.privateKey)
   const broadcast = await postJson(`${tronApi()}/wallet/broadcasttransaction`, {
     ...tx,
@@ -212,7 +236,7 @@ export async function sendTronTransfer(input: {
     throw new Error(tronErrorMessage(broadcast) || 'TRON rejected the signed transaction.')
   }
   return {
-    txid: candidate.txid ?? tx.txID,
+    txid: tx.txID,
     feeLimit: input.asset.kind === 'trc20' ? TRON_FEE_LIMIT_SUN : 0n,
   }
 }
