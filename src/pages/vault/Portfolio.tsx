@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
+  IconActivity,
   IconAlert,
   IconChevronRight,
   IconEye,
@@ -117,6 +118,17 @@ export function PortfolioPage() {
     ]
   }, [allocation])
 
+  const donut = useMemo(() => {
+    if (barSlices.length === 0) return undefined
+    let offset = 0
+    const stops = barSlices.map((slice) => {
+      const start = offset * 100
+      offset += slice.share
+      return `${slice.color} ${start}% ${offset * 100}%`
+    })
+    return `conic-gradient(${stops.join(', ')})`
+  }, [barSlices])
+
   const createdLabel = vault
     ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(vault.createdAt))
     : ''
@@ -150,7 +162,18 @@ export function PortfolioPage() {
 
       <section className="v-hero">
         <div className="v-hero__main">
-          <span className="v-hero__label">Total balance</span>
+          <div className="v-hero__label">
+            <span>Total assets</span>
+            <button
+              type="button"
+              className="v-hero__eye"
+              onClick={() => updateSettings({ hideBalances: !hide })}
+              aria-label={hide ? 'Show balances' : 'Hide balances'}
+              title={hide ? 'Show balances' : 'Hide balances'}
+            >
+              {hide ? <IconEye size={15} /> : <IconEyeOff size={15} />}
+            </button>
+          </div>
           <div className={`v-hero__value ${hide ? 'is-hidden' : ''}`.trim()}>
             {hide ? '••••••' : loading ? '—' : formatUsd(totalUsd)}
           </div>
@@ -173,40 +196,38 @@ export function PortfolioPage() {
 
           <div className="v-hero__actions">
             <Link to={sendPath()} className="v-hero-action v-hero-action--primary">
-              <IconSend size={16} />
+              <IconSend size={18} />
               <span>Send</span>
             </Link>
             <Link to={receivePath()} className="v-hero-action">
-              <IconReceive size={16} />
+              <IconReceive size={18} />
               <span>Receive</span>
             </Link>
-            <button
-              type="button"
-              className="v-hero-action v-hero-action--ghost"
-              onClick={() => updateSettings({ hideBalances: !hide })}
-            >
-              {hide ? <IconEye size={16} /> : <IconEyeOff size={16} />}
-              <span>{hide ? 'Show balances' : 'Hide balances'}</span>
-            </button>
+            <Link to="/app/activity" className="v-hero-action">
+              <IconActivity size={18} />
+              <span>Activity</span>
+            </Link>
           </div>
         </div>
 
         <div className="v-hero__aside">
           <div className="v-allocation">
             <div className="v-allocation__head">
-              <span>Allocation</span>
+              <span>Portfolio mix</span>
               <span>{allocation.length ? `${allocation.length} holdings` : 'No holdings'}</span>
             </div>
             {allocation.length > 0 && !hide ? (
               <>
-                <div className="v-allocation__bar" aria-hidden="true">
-                  {barSlices.map((slice) => (
-                    <i
-                      key={slice.key}
-                      style={{ width: `${slice.share * 100}%`, background: slice.color }}
-                      title={`${slice.label} ${Math.round(slice.share * 100)}%`}
-                    />
-                  ))}
+                <div
+                  className="v-alloc-donut"
+                  style={{ background: donut }}
+                  role="img"
+                  aria-label="Portfolio allocation by asset"
+                >
+                  <div className="v-alloc-donut__hole">
+                    <strong>{allocation.length}</strong>
+                    <small>assets</small>
+                  </div>
                 </div>
                 <ul className="v-allocation__legend">
                   {legend.map((entry) => (
@@ -256,10 +277,8 @@ export function PortfolioPage() {
 
           <div className="v-asset-table__head" aria-hidden="true">
             <span>Asset</span>
-            <span>Network</span>
             <span>Price</span>
             <span>Holdings</span>
-            <span>Value</span>
             <span />
           </div>
 
@@ -271,21 +290,21 @@ export function PortfolioPage() {
                 <li key={asset.id}>
                   <Link to={assetPath(asset.id)} className="v-asset-row">
                     <span className="v-asset-row__asset">
-                      <AssetIcon asset={asset} size={36} />
+                      <AssetIcon asset={asset} size={40} />
                       <span className="v-asset-row__identity">
                         <strong>{asset.symbol}</strong>
-                        <small>{asset.name}</small>
+                        <small>
+                          {asset.name} · {chain.shortName}
+                        </small>
                       </span>
                     </span>
-                    <span className="v-asset-row__chain">{chain.shortName}</span>
                     <span className="v-asset-row__price">
-                      {quote ? formatUsd(quote.usd) : '—'}
-                    </span>
-                    <span className="v-asset-row__balance">
-                      <strong>
-                        {hide ? '••••' : formatTokenAmount(balance, asset.decimals, 6)}
-                      </strong>
-                      <small>{asset.symbol}</small>
+                      <strong>{quote ? formatUsd(quote.usd) : '—'}</strong>
+                      {quote?.change24h !== null && quote?.change24h !== undefined ? (
+                        <small className={quote.change24h >= 0 ? 'v-up' : 'v-down'}>
+                          {formatPercent(quote.change24h)}
+                        </small>
+                      ) : null}
                     </span>
                     <span className="v-asset-row__value">
                       <strong>

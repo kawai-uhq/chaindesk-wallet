@@ -11,11 +11,11 @@
   var theme = themes.indexOf(saved) === -1 ? 'neon' : saved
   document.documentElement.setAttribute('data-theme', theme)
   var colors = {
-    neon: '#0e100f',
-    arctic: '#f2efe7',
-    terminal: '#0a0d0a',
-    candy: '#17131a',
-    christmas: '#0d1411',
+    neon: '#f6f4ee',
+    arctic: '#f3f5f8',
+    terminal: '#0c1117',
+    candy: '#f6f2f8',
+    christmas: '#0e1512',
   }
   var meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', colors[theme] || colors.neon)

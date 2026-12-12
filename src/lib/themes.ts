@@ -11,33 +11,33 @@ export interface ThemeInfo {
 export const THEMES: ThemeInfo[] = [
   {
     id: 'neon',
-    name: 'Graphite',
-    description: 'Warm charcoal with a quiet sage accent.',
-    swatch: ['#b6cba3', '#d2b78a'],
+    name: 'Linen',
+    description: 'Warm ivory, saffron and lime.',
+    swatch: ['#f4c43c', '#c9ec7c'],
   },
   {
     id: 'arctic',
-    name: 'Paper',
-    description: 'Bone white, ink text and forest green.',
-    swatch: ['#355e4b', '#8b6b3d'],
+    name: 'Cloud',
+    description: 'Cool white with a clear blue accent.',
+    swatch: ['#2f7cf6', '#8bd0ff'],
   },
   {
     id: 'terminal',
-    name: 'Terminal',
-    description: 'Phosphor green on near-black, monospaced.',
-    swatch: ['#9ecb8d', '#c9b47a'],
+    name: 'Midnight',
+    description: 'Deep navy with electric lime.',
+    swatch: ['#c7f36b', '#63e0b4'],
   },
   {
     id: 'candy',
     name: 'Orchid',
-    description: 'Dusty rose on deep plum.',
-    swatch: ['#d8a2b8', '#a9bfa0'],
+    description: 'Soft lavender with a plum accent.',
+    swatch: ['#b267d8', '#f3a9ca'],
   },
   {
     id: 'christmas',
-    name: 'Pine',
-    description: 'Deep evergreen with a brass accent.',
-    swatch: ['#c6a76f', '#93ad91'],
+    name: 'Forest',
+    description: 'Evergreen with warm brass.',
+    swatch: ['#d9b25c', '#9fd47d'],
   },
 ]
 
@@ -47,7 +47,7 @@ export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && THEME_IDS.has(value)
 }
 
-/** Graphite is the default first-run theme. */
+/** Linen is the default first-run theme. */
 export function getDefaultTheme(_date = new Date()): ThemeId {
   return 'neon'
 }

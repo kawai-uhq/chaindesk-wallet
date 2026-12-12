@@ -111,7 +111,7 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
               Mainnet
             </span>
             <span className="v-topbar__context">
-              {VAULT_CHAINS.length} networks · signed locally
+              {VAULT_CHAINS.length} networks · keys on device
             </span>
           </div>
           <div className="v-topbar__right">

@@ -4,8 +4,8 @@
   "description": "Non-custodial multichain wallet with a locally encrypted BIP-39 vault.",
   "start_url": "/#/app",
   "display": "standalone",
-  "background_color": "#0e100f",
-  "theme_color": "#0e100f",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
   "icons": [
     {
       "src": "/favicon.svg",

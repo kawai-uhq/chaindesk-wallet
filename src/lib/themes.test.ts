@@ -13,12 +13,12 @@ describe('themes', () => {
     expect(isThemeId(null)).toBe(false)
   })
 
-  it('defaults to Graphite during the holiday window', () => {
+  it('defaults to Linen during the holiday window', () => {
     expect(getDefaultTheme(new Date(2026, 11, 1))).toBe('neon')
     expect(getDefaultTheme(new Date(2026, 11, 26, 23, 59))).toBe('neon')
   })
 
-  it('defaults to Graphite for the rest of the year', () => {
+  it('defaults to Linen for the rest of the year', () => {
     expect(getDefaultTheme(new Date(2026, 11, 27))).toBe('neon')
     expect(getDefaultTheme(new Date(2026, 6, 4))).toBe('neon')
     expect(getDefaultTheme(new Date(2027, 0, 1))).toBe('neon')
