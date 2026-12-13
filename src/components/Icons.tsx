@@ -286,3 +286,9 @@ export const IconPadlock = (props: IconProps) => (
     <path d="M8 10V7a4 4 0 0 1 8 0v3" />
   </Icon>
 )
+
+export const IconSwap = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" />
+  </Icon>
+)

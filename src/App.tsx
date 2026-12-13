@@ -6,6 +6,8 @@ import { OnboardingPage } from './pages/vault/Onboarding'
 import { UnlockPage } from './pages/vault/Unlock'
 import { PortfolioPage } from './pages/vault/Portfolio'
 import { MarketsPage } from './pages/vault/Markets'
+import { WalletPage } from './pages/vault/Wallet'
+import { SwapPage } from './pages/vault/Swap'
 import { AssetDetailPage } from './pages/vault/AssetDetail'
 import { SendPage } from './pages/vault/Send'
 import { ReceivePage } from './pages/vault/Receive'
@@ -25,7 +27,7 @@ function NotFoundPage() {
         <span className="v-empty__icon">404</span>
         <h1>Page not found</h1>
         <p>The route you opened does not exist in this wallet.</p>
-        <Link to="/app" className="btn btn--primary">Back to portfolio</Link>
+        <Link to="/app" className="btn btn--primary">Back to overview</Link>
       </div>
     </div>
   )
@@ -35,6 +37,10 @@ function pageForRoute(route: VaultRoute) {
   switch (route.name) {
     case 'portfolio':
       return <PortfolioPage />
+    case 'wallet':
+      return <WalletPage />
+    case 'swap':
+      return <SwapPage />
     case 'markets':
       return <MarketsPage />
     case 'asset':

@@ -20,6 +20,10 @@ export interface VaultActivityEntry {
   status: ActivityStatus
   /** Base units of the network fee, when known. */
   fee?: string
+  /** Missing means an ordinary transfer. */
+  kind?: 'swap'
+  /** The asset received by a swap. */
+  toAssetId?: string
   createdAt: number
 }
 
@@ -59,6 +63,8 @@ function parseEntry(value: unknown): VaultActivityEntry | null {
     txid: value.txid,
     status: value.status,
     fee,
+    kind: value.kind === 'swap' ? 'swap' : undefined,
+    toAssetId: typeof value.toAssetId === 'string' ? value.toAssetId : undefined,
     createdAt: value.createdAt,
   }
 }
@@ -116,6 +122,8 @@ export interface NewActivityEntry {
   counterparty: string
   txid: string
   fee?: string
+  kind?: 'swap'
+  toAssetId?: string
   createdAt?: number
 }
 
@@ -131,6 +139,8 @@ export function createActivityEntry(input: NewActivityEntry): VaultActivityEntry
     txid: input.txid,
     status: 'pending',
     fee: input.fee,
+    kind: input.kind,
+    toAssetId: input.toAssetId,
     createdAt: input.createdAt ?? Date.now(),
   }
 }

@@ -9,9 +9,12 @@ import {
   IconLock,
   IconReceive,
   IconSend,
+  IconSwap,
 } from '../../components/Icons'
 import { AssetIcon } from '../../components/vault/AssetIcon'
 import { AnimatedNumber } from '../../components/vault/AnimatedNumber'
+import { BalanceChart } from '../../components/vault/BalanceChart'
+import { MarketPulse } from '../../components/vault/MarketPulse'
 import { AuroraHero, PocketHero } from '../../components/vault/WalletHeroes'
 import { useLayout } from '../../lib/layouts'
 import { ASSETS, type AssetDefinition } from '../../lib/assets'
@@ -168,7 +171,7 @@ export function PortfolioPage() {
       <header className="v-page__header">
         <div>
           <span className="eyebrow">All networks</span>
-          <h1>Portfolio</h1>
+          <h1>Overview</h1>
           <p>
             {funded.length > 0
               ? `${funded.length} asset${funded.length === 1 ? '' : 's'} across ${networksUsed} network${networksUsed === 1 ? '' : 's'}, priced in USD.`
@@ -262,6 +265,10 @@ export function PortfolioPage() {
               <IconReceive size={18} />
               <span>Receive</span>
             </Link>
+            <Link to="/app/swap" className="v-hero-action">
+              <IconSwap size={18} />
+              <span>Swap</span>
+            </Link>
             <Link to="/app/activity" className="v-hero-action">
               <IconActivity size={18} />
               <span>Activity</span>
@@ -333,6 +340,9 @@ export function PortfolioPage() {
         </div>
       </section>
       )}
+
+      <BalanceChart />
+      <MarketPulse />
 
       <div className="v-dashboard">
         <section className="v-card v-assets">
