@@ -89,6 +89,14 @@ export function PortfolioPage() {
   const visible =
     selected === 'all' ? listed : listed.filter((row) => row.asset.chainKey === selected)
   const errorCount = Object.keys(errors).length
+  // One line per failing network, so a screenshot says what broke.
+  const errorLines = [
+    ...new Set(
+      ASSETS.filter((asset) => errors[asset.id]).map(
+        (asset) => `${VAULT_CHAIN_BY_KEY[asset.chainKey].name}: ${errors[asset.id]}`,
+      ),
+    ),
+  ]
 
   const values = useMemo(() => {
     const map = new Map<string, number>()
@@ -179,6 +187,12 @@ export function PortfolioPage() {
           <button type="button" onClick={() => void refresh()}>
             Retry
           </button>
+          <details>
+            <summary>Which networks?</summary>
+            {errorLines.map((line) => (
+              <div key={line}>{line}</div>
+            ))}
+          </details>
         </div>
       ) : null}
 

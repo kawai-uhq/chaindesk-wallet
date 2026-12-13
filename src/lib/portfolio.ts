@@ -1,4 +1,4 @@
-import { Connection, PublicKey } from '@solana/web3.js'
+import { PublicKey } from '@solana/web3.js'
 import {
   createPublicClient,
   erc20Abi,
@@ -8,7 +8,8 @@ import {
   type PublicClient,
 } from 'viem'
 import { ASSETS, type AssetDefinition } from './assets'
-import { SOLANA_TOKEN_PROGRAM_ID } from './solanaToken'
+import { solanaConnection } from './solanaRpc'
+import { associatedTokenAddress, SOLANA_TOKEN_PROGRAM_ID } from './solanaToken'
 import type { VaultAccountAddresses } from './vaultAccountTypes'
 import {
   VAULT_CHAIN_BY_KEY,
@@ -155,7 +156,7 @@ async function loadSolana(
 ): Promise<void> {
   const chain = VAULT_CHAIN_BY_KEY.solana
   if (chain.family !== 'solana') return
-  const connection = new Connection(chain.rpcUrl, 'confirmed')
+  const connection = solanaConnection()
   let owner: PublicKey
   try {
     owner = new PublicKey(address)
@@ -167,13 +168,15 @@ async function loadSolana(
   const native = assets.find((asset) => asset.kind === 'native')
   const tokens = assets.filter((asset) => asset.kind === 'spl' && asset.contract)
 
+  // Token balances are read from each mint's associated account. Public nodes
+  // commonly block the broader "all accounts by owner" query.
   const [nativeResult, tokenResult] = await Promise.allSettled([
     connection.getBalance(owner),
-    tokens.length > 0
-      ? connection.getParsedTokenAccountsByOwner(owner, {
-          programId: SOLANA_TOKEN_PROGRAM_ID,
-        })
-      : Promise.resolve(null),
+    connection.getMultipleAccountsInfo(
+      tokens.map((token) =>
+        associatedTokenAddress(new PublicKey(token.contract as string), owner),
+      ),
+    ),
   ])
 
   if (nativeResult.status === 'fulfilled' && native) {
@@ -182,31 +185,22 @@ async function loadSolana(
     errors[native.id] = friendlyError(nativeResult.reason)
   }
 
-  if (tokens.length === 0) return
-  if (tokenResult.status !== 'fulfilled' || tokenResult.value === null) {
-    const message =
-      tokenResult.status === 'rejected' ? friendlyError(tokenResult.reason) : 'No token data.'
-    for (const token of tokens) errors[token.id] = message
+  if (tokenResult.status === 'rejected') {
+    for (const token of tokens) errors[token.id] = friendlyError(tokenResult.reason)
     return
   }
 
-  const byMint = new Map<string, bigint>()
-  for (const entry of tokenResult.value.value) {
-    const parsed = entry.account.data
-    if (!('parsed' in parsed)) continue
-    const info = parsed.parsed?.info as
-      | { mint?: unknown; tokenAmount?: { amount?: unknown } }
-      | undefined
-    if (typeof info?.mint !== 'string') continue
-    const amountText = info.tokenAmount?.amount
-    if (typeof amountText !== 'string' || !/^\d+$/.test(amountText)) continue
-    byMint.set(info.mint, (byMint.get(info.mint) ?? 0n) + BigInt(amountText))
-  }
-
-  for (const token of tokens) {
-    if (!token.contract) continue
-    balances[token.id] = byMint.get(token.contract) ?? 0n
-  }
+  tokens.forEach((token, index) => {
+    const account = tokenResult.value[index]
+    // SPL token account layout: mint (32), owner (32), amount (u64, little-endian).
+    let amount = 0n
+    if (account && account.owner.equals(SOLANA_TOKEN_PROGRAM_ID) && account.data.length >= 72) {
+      for (let byte = 71; byte >= 64; byte -= 1) {
+        amount = (amount << 8n) | BigInt(account.data[byte] ?? 0)
+      }
+    }
+    balances[token.id] = amount
+  })
 }
 
 async function loadTron(
