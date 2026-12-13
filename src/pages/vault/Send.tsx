@@ -11,6 +11,7 @@ import {
   IconShield,
 } from '../../components/Icons'
 import { AssetIcon } from '../../components/vault/AssetIcon'
+import { ContactPicker } from '../../components/vault/ContactPicker'
 import { ASSETS, getAsset, nativeAssetForChain, type AssetDefinition } from '../../lib/assets'
 import {
   formatFee,
@@ -546,6 +547,16 @@ export function SendPage({ route }: { route: VaultRoute }) {
                   </span>
                 )}
               </label>
+
+              <ContactPicker
+                family={chain.family}
+                value={to}
+                valid={Boolean(to.trim()) && !recipientError}
+                onPick={(picked) => {
+                  setTo(picked)
+                  setError(null)
+                }}
+              />
 
               <label className="field">
                 <span className="field__label">Amount</span>

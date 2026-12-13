@@ -7,12 +7,14 @@ import {
   IconTrash,
 } from '../../components/Icons'
 import { AssetIcon } from '../../components/vault/AssetIcon'
+import { activityCsv } from '../../lib/activityCsv'
 import { getAsset } from '../../lib/assets'
 import {
   formatDateTime,
   formatFiatFromBase,
   formatTokenAmount,
   shortenHash,
+  toDecimalString,
 } from '../../lib/format'
 import {
   VAULT_CHAIN_BY_KEY,
@@ -63,6 +65,29 @@ export function ActivityPage() {
 
   const pending = entries.filter((entry) => entry.status === 'pending').length
 
+  function exportCsv() {
+    const csv = activityCsv(
+      entries.map((entry) => {
+        const asset = getAsset(entry.assetId)
+        return {
+          date: entry.createdAt,
+          network: VAULT_CHAIN_BY_KEY[entry.chainKey].name,
+          asset: asset?.symbol ?? entry.assetId,
+          amount: asset ? toDecimalString(BigInt(entry.amount), asset.decimals) : entry.amount,
+          to: entry.counterparty,
+          status: entry.status,
+          txid: entry.txid,
+        }
+      }),
+    )
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'chaindesk-activity.csv'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
+  }
+
   return (
     <div className="v-page">
       <header className="v-page__header">
@@ -81,6 +106,11 @@ export function ActivityPage() {
             <IconRefresh size={15} className={refreshing ? 'v-spin' : ''} />
             {pending > 0 ? `Check ${pending} pending` : 'Refresh'}
           </button>
+          {entries.length > 0 ? (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={exportCsv}>
+              Export CSV
+            </button>
+          ) : null}
           {entries.length > 0 ? (
             <button
               type="button"

@@ -1,11 +1,11 @@
-import { Connection, Keypair, PublicKey, SystemProgram, Transaction } from '@solana/web3.js'
+import { Keypair, PublicKey, SystemProgram, Transaction } from '@solana/web3.js'
 import type { AssetDefinition } from './assets'
 import {
   associatedTokenAddress,
   createAssociatedTokenAccountInstruction,
   createTransferCheckedInstruction,
 } from './solanaToken'
-import { VAULT_CHAIN_BY_KEY } from './vaultChains'
+import { solanaConnection as connection } from './solanaRpc'
 
 export interface SolanaQuote {
   fee: bigint
@@ -19,12 +19,6 @@ export interface SolanaTransferResult {
   blockhash: string
   lastValidBlockHeight: number
   ataCreated: boolean
-}
-
-function connection(): Connection {
-  const chain = VAULT_CHAIN_BY_KEY.solana
-  if (chain.family !== 'solana') throw new Error('Solana is not configured.')
-  return new Connection(chain.rpcUrl, 'confirmed')
 }
 
 function assertSolanaAsset(asset: AssetDefinition): void {
