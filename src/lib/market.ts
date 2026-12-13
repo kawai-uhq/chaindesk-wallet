@@ -11,6 +11,7 @@ export interface MarketCoin {
   change1h: number | null
   change24h: number | null
   change7d: number | null
+  image?: string
   /** Hourly prices for the last seven days. */
   spark: number[]
 }
@@ -27,6 +28,7 @@ export interface TrendingCoin {
   symbol: string
   name: string
   rank: number | null
+  image?: string
 }
 
 export interface Sentiment {
@@ -55,6 +57,13 @@ function text(value: unknown, max = 60): string | null {
   return typeof value === 'string' && value.length > 0 ? value.slice(0, max) : null
 }
 
+/** Logos are only loaded from CoinGecko's own image hosts (see the page's CSP). */
+export function imageUrl(value: unknown): string | undefined {
+  return typeof value === 'string' && /^https:\/\/(coin-images|assets)\.coingecko\.com\/[^\s"'<>]+$/.test(value)
+    ? value.replace('/large/', '/small/')
+    : undefined
+}
+
 export function parseMarketCoins(payload: unknown): MarketCoin[] {
   if (!Array.isArray(payload)) return []
   const coins: MarketCoin[] = []
@@ -73,6 +82,7 @@ export function parseMarketCoins(payload: unknown): MarketCoin[] {
       symbol: symbol.toUpperCase(),
       name,
       price,
+      image: imageUrl(row.image),
       rank: num(row.market_cap_rank),
       marketCap: num(row.market_cap),
       volume: num(row.total_volume),
@@ -106,7 +116,7 @@ export function parseTrending(payload: unknown): TrendingCoin[] {
     const symbol = item && text(item.symbol, 16)
     const name = item && text(item.name)
     if (!item || !id || !symbol || !name) continue
-    coins.push({ id, symbol: symbol.toUpperCase(), name, rank: num(item.market_cap_rank) })
+    coins.push({ id, symbol: symbol.toUpperCase(), name, rank: num(item.market_cap_rank), image: imageUrl(item.small) })
   }
   return coins.slice(0, 8)
 }

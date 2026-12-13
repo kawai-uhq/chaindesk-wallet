@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { AssetDefinition } from '../../lib/assets'
+import { useCoinIcon } from '../../lib/coinIcons'
 
 interface AssetIconProps {
   asset: AssetDefinition
@@ -62,10 +63,13 @@ function glyph(asset: AssetDefinition) {
 }
 
 export function AssetIcon({ asset, size = 38, className = '' }: AssetIconProps) {
+  const url = useCoinIcon(asset.coingeckoId)
+  const [failed, setFailed] = useState<string>()
+  const logo = url && url !== failed ? url : undefined
   const style: CSSProperties = {
     width: size,
     height: size,
-    background: asset.color,
+    background: logo ? 'transparent' : asset.color,
   }
   return (
     <span
@@ -74,9 +78,13 @@ export function AssetIcon({ asset, size = 38, className = '' }: AssetIconProps) 
       role="img"
       aria-label={`${asset.name} (${asset.symbol})`}
     >
-      <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-        {glyph(asset)}
-      </svg>
+      {logo ? (
+        <img src={logo} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(logo)} />
+      ) : (
+        <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
+          {glyph(asset)}
+        </svg>
+      )}
     </span>
   )
 }

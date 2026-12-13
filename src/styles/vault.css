@@ -806,6 +806,10 @@
   margin-right: auto;
 }
 
+.v-asset-icon img {
+  border-radius: 50%;
+}
+
 .v-asset-icon {
   display: inline-grid;
   flex: 0 0 auto;

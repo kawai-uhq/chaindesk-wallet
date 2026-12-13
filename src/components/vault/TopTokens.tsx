@@ -17,6 +17,7 @@ function CoinName({ coin }: { coin: MarketCoin }) {
   const asset = ASSETS.find((item) => item.coingeckoId === coin.id)
   const label = (
     <>
+      {coin.image ? <img src={coin.image} alt="" width={20} height={20} loading="lazy" referrerPolicy="no-referrer" /> : null}
       <strong>{coin.symbol}</strong>
       <small>{coin.name}</small>
     </>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { holdingsSeries, movers, parseMarketCoins, parseSentiment } from './market'
+import { holdingsSeries, imageUrl, movers, parseMarketCoins, parseSentiment } from './market'
 
 const coin = (id: string, change: number) => ({
   id, symbol: id, name: id, current_price: 1, price_change_percentage_24h: change,
@@ -25,5 +25,12 @@ describe('market data', () => {
   it('rejects an out-of-range sentiment value', () => {
     expect(parseSentiment({ data: [{ value: '42', value_classification: 'Fear' }] })).toEqual({ value: 42, label: 'Fear' })
     expect(parseSentiment({ data: [{ value: '420', value_classification: 'x' }] })).toBeNull()
+  })
+
+  it('only accepts logo addresses on CoinGecko image hosts', () => {
+    expect(imageUrl('https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png')).toEqual(
+      'https://coin-images.coingecko.com/coins/images/1/small/bitcoin.png',
+    )
+    expect([imageUrl('https://evil.example/x.png')]).toEqual([undefined])
   })
 })

@@ -73,7 +73,10 @@ export function MarketPulse() {
         <ol className="l-trending">
           {trending.slice(0, 5).map((coin) => (
             <li key={coin.id}>
-              <strong>{coin.symbol}</strong>
+              <strong>
+                {coin.image ? <img src={coin.image} alt="" width={16} height={16} referrerPolicy="no-referrer" /> : null}
+                {coin.symbol}
+              </strong>
               <span>{coin.name}</span>
               <small>{coin.rank ? `#${coin.rank}` : ''}</small>
             </li>

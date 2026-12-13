@@ -1,4 +1,4 @@
-import { PublicKey } from '@solana/web3.js'
+import { PublicKey, type AccountInfo } from '@solana/web3.js'
 import {
   createPublicClient,
   erc20Abi,
@@ -8,6 +8,7 @@ import {
   type PublicClient,
 } from 'viem'
 import { ASSETS, type AssetDefinition } from './assets'
+import { readAccounts } from './solanaAccounts'
 import { solanaConnection } from './solanaRpc'
 import { associatedTokenAddress, SOLANA_TOKEN_PROGRAM_ID } from './solanaToken'
 import type { VaultAccountAddresses } from './vaultAccountTypes'
@@ -170,14 +171,12 @@ async function loadSolana(
 
   // Token balances are read from each mint's associated account. Public nodes
   // commonly block the broader "all accounts by owner" query.
-  const [nativeResult, tokenResult] = await Promise.allSettled([
-    connection.getBalance(owner),
-    connection.getMultipleAccountsInfo(
-      tokens.map((token) =>
-        associatedTokenAddress(new PublicKey(token.contract as string), owner),
-      ),
-    ),
-  ])
+  const [nativeResult] = await Promise.allSettled([connection.getBalance(owner)])
+  const accounts = await readAccounts<PublicKey, AccountInfo<Uint8Array>>(
+    tokens.map((token) => associatedTokenAddress(new PublicKey(token.contract as string), owner)),
+    (keys) => connection.getMultipleAccountsInfo(keys),
+    (key) => connection.getAccountInfo(key),
+  )
 
   if (nativeResult.status === 'fulfilled' && native) {
     balances[native.id] = BigInt(nativeResult.value)
@@ -185,13 +184,13 @@ async function loadSolana(
     errors[native.id] = friendlyError(nativeResult.reason)
   }
 
-  if (tokenResult.status === 'rejected') {
-    for (const token of tokens) errors[token.id] = friendlyError(tokenResult.reason)
-    return
-  }
-
   tokens.forEach((token, index) => {
-    const account = tokenResult.value[index]
+    const result = accounts[index]
+    if (!result || result.status === 'rejected') {
+      errors[token.id] = friendlyError(result?.reason)
+      return
+    }
+    const account = result.value
     // SPL token account layout: mint (32), owner (32), amount (u64, little-endian).
     let amount = 0n
     if (account && account.owner.equals(SOLANA_TOKEN_PROGRAM_ID) && account.data.length >= 72) {

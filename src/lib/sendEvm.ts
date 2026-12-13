@@ -31,7 +31,7 @@ export interface EvmQuote {
 /** getL1Fee(bytes) predeploys. */
 const L1_FEE_ORACLES: Partial<Record<string, Address>> = {
   ...Object.fromEntries(
-    ['base', 'optimism', 'blast', 'mode', 'zora', 'unichain', 'worldchain', 'fraxtal', 'opbnb'].map(
+    ['base', 'optimism', 'mode', 'zora', 'unichain', 'worldchain', 'fraxtal', 'opbnb'].map(
       (key) => [key, '0x420000000000000000000000000000000000000F' as Address],
     ),
   ),

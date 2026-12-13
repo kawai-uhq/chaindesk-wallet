@@ -37,8 +37,15 @@
 .l-movers li { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.6rem; align-items: center; gap: 0.6rem; font-size: 0.8rem; text-align: right; }
 
 .l-coin { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.l-coin { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.45rem; align-items: center; }
+.l-coin img { grid-row: span 2; border-radius: 50%; }
+.l-coin:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.l-trending strong { display: flex; align-items: center; gap: 0.3rem; }
+.l-trending img { border-radius: 50%; }
 .l-coin strong { color: var(--text-strong); }
 .l-coin small { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.l-table .l-coin { grid-template-columns: auto auto; justify-content: start; min-width: 5.5rem; }
+.l-table .l-coin small { max-width: 5rem; }
 .l-coin.is-supported strong { color: var(--accent-strong); }
 .l-table { min-width: 0; }
 .l-table__scroll { overflow-x: auto; }
@@ -88,3 +95,6 @@ output.l-swap__amount { overflow: hidden; text-overflow: ellipsis; white-space: 
   .l-wallet__main > .l-chart { order: 2; }
   .l-history { order: 3; }
 }
+
+.l-rpc { display: flex; gap: 0.5rem; padding: 0 1rem; }
+.l-rpc .input { flex: 1; min-width: 0; }

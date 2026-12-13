@@ -1871,17 +1871,6 @@ export const ASSETS: AssetDefinition[] = [
     category: 'native',
   },
   {
-    id: 'eth-blast',
-    symbol: 'ETH',
-    name: 'Ether',
-    chainKey: 'blast',
-    kind: 'native',
-    decimals: 18,
-    coingeckoId: 'ethereum',
-    color: '#b8b800',
-    category: 'native',
-  },
-  {
     id: 'eth-mode',
     symbol: 'ETH',
     name: 'Ether',

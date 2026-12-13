@@ -16,6 +16,7 @@ import {
 } from '../../components/Icons'
 import { PasswordField, PasswordStrength } from '../../components/vault/PasswordField'
 import { RestoreBackupModal } from '../../components/vault/RestoreBackupModal'
+import { getCustomSolanaRpc, setCustomSolanaRpc } from '../../lib/solanaRpc'
 import {
   AUTO_LOCK_OPTIONS,
   type AutoLockMinutes,
@@ -37,6 +38,36 @@ const ADDRESS_ROWS = [
   { key: 'solana', label: 'Solana', chainKey: 'solana', symbol: 'SOL' },
   { key: 'tron', label: 'Tron', chainKey: 'tron', symbol: 'TRX' },
 ] as const
+
+function SolanaRpcCard() {
+  const [url, setUrl] = useState(getCustomSolanaRpc)
+  const [message, setMessage] = useState('')
+
+  function save() {
+    try {
+      setCustomSolanaRpc(url)
+      setMessage(url.trim() ? 'Saved. Refresh balances to use it.' : 'Using the public nodes.')
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : 'Could not save.')
+    }
+  }
+
+  return (
+    <section className="v-card">
+      <header className="v-card__header">
+        <div>
+          <h2>Solana connection</h2>
+          <p>Optional. If Solana balances fail, paste an RPC address from your own provider.</p>
+        </div>
+      </header>
+      <div className="l-rpc">
+        <input className="input" type="url" inputMode="url" placeholder="https://…" aria-label="Solana RPC address" value={url} onChange={(event) => setUrl(event.target.value)} autoComplete="off" spellCheck={false} />
+        <button type="button" className="btn btn--primary btn--sm" onClick={save}>Save</button>
+      </div>
+      <p className="l-note l-pad">{message || 'Kept in this browser only. The provider can see your addresses.'}</p>
+    </section>
+  )
+}
 
 export function SettingsPage() {
   const {
@@ -323,6 +354,8 @@ export function SettingsPage() {
             })}
           </ul>
         </section>
+
+        <SolanaRpcCard />
 
         <section className="v-card">
           <header className="v-card__header">

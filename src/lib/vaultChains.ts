@@ -5,7 +5,6 @@ import {
   base,
   celo,
   mantle,
-  blast,
   mode,
   zora,
   unichain,
@@ -43,7 +42,6 @@ export type VaultEvmChainKey =
   | 'zksync'
   | 'celo'
   | 'mantle'
-  | 'blast'
   | 'mode'
   | 'zora'
   | 'unichain'
@@ -325,7 +323,6 @@ export const VAULT_CHAINS: VaultChain[] = [
   },
   evmChain('celo', celo, 'Celo', 'Celo', '#fcff52', 'CELO', 'Celo', 'celo'),
   evmChain('mantle', mantle, 'Mantle', 'Mantle', '#1f2a2a', 'MNT', 'Mantle', 'mantle'),
-  evmChain('blast', blast, 'Blast', 'Blast', '#b8b800', 'ETH', 'Ether', 'ethereum'),
   evmChain('mode', mode, 'Mode', 'Mode', '#8aa300', 'ETH', 'Ether', 'ethereum'),
   evmChain('zora', zora, 'Zora', 'Zora', '#2b5df0', 'ETH', 'Ether', 'ethereum'),
   evmChain('unichain', unichain, 'Unichain', 'Unichain', '#f50db4', 'ETH', 'Ether', 'ethereum'),
