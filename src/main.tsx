@@ -5,6 +5,7 @@ import App from './App'
 import './styles/global.css'
 import './styles/vault.css'
 import './styles/layouts.css'
+import './styles/market.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element missing')

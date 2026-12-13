@@ -4,11 +4,13 @@ import {
   IconActivity,
   IconEye,
   IconEyeOff,
+  IconGrid,
   IconLock,
   IconReceive,
   IconRefresh,
   IconSend,
   IconSettings,
+  IconSwap,
   IconTrending,
   IconWallet,
   LogoMark,
@@ -24,13 +26,18 @@ import {
 } from '../../vault/router'
 
 const NAV: { name: VaultRouteName; to: string; label: string; icon: typeof IconWallet }[] = [
-  { name: 'portfolio', to: '/app', label: 'Portfolio', icon: IconWallet },
-  { name: 'markets', to: '/app/markets', label: 'Markets', icon: IconTrending },
+  { name: 'portfolio', to: '/app', label: 'Overview', icon: IconGrid },
+  { name: 'wallet', to: '/app/wallet', label: 'Wallet', icon: IconWallet },
+  { name: 'markets', to: '/app/markets', label: 'Market', icon: IconTrending },
+  { name: 'swap', to: '/app/swap', label: 'Swap', icon: IconSwap },
   { name: 'send', to: '/app/send', label: 'Send', icon: IconSend },
   { name: 'receive', to: '/app/receive', label: 'Receive', icon: IconReceive },
   { name: 'activity', to: '/app/activity', label: 'Activity', icon: IconActivity },
   { name: 'settings', to: '/app/settings', label: 'Settings', icon: IconSettings },
 ]
+
+/** The phone bar holds six; Send and Receive are buttons on Overview and Wallet. */
+const MOBILE_NAV = NAV.filter((item) => item.name !== 'send' && item.name !== 'receive')
 
 export function VaultLayout({ route, children }: { route: VaultRoute; children: ReactNode }) {
   const { lock, settings, updateSettings } = useVault()
@@ -189,7 +196,7 @@ export function VaultLayout({ route, children }: { route: VaultRoute; children: 
         </main>
 
         <nav className="v-mobile-nav" aria-label="Mobile navigation">
-          {NAV.map((item) => {
+          {MOBILE_NAV.map((item) => {
             const Icon = item.icon
             const active =
               route.name === item.name ||

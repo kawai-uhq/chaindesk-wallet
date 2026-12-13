@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { IconActivity, IconEye, IconEyeOff, IconReceive, IconSend, IconTrending } from '../Icons'
+import { IconActivity, IconEye, IconEyeOff, IconReceive, IconSend, IconSwap } from '../Icons'
 import { AnimatedNumber } from './AnimatedNumber'
 import { formatPercent, formatUsd } from '../../lib/format'
 import { Link, receivePath, sendPath } from '../../vault/router'
@@ -18,7 +18,7 @@ export interface HeroProps {
 const ACTIONS = [
   { to: sendPath(), label: 'Send', icon: IconSend },
   { to: receivePath(), label: 'Receive', icon: IconReceive },
-  { to: '/app/markets', label: 'Markets', icon: IconTrending },
+  { to: '/app/swap', label: 'Swap', icon: IconSwap },
   { to: '/app/activity', label: 'Activity', icon: IconActivity },
 ]
 
