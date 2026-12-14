@@ -11,24 +11,12 @@
   var theme = themes.indexOf(saved) === -1 ? 'neon' : saved
   document.documentElement.setAttribute('data-theme', theme)
   var colors = {
-    neon: '#f6f4ee',
+    neon: '#f1f3f8',
     arctic: '#f3f5f8',
-    terminal: '#0c1117',
+    terminal: '#0a0e1a',
     candy: '#f6f2f8',
     christmas: '#0e1512',
   }
   var meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', colors[theme] || colors.neon)
-})()
-
-/* Layout style, also applied before first paint. Keep in sync with src/lib/layouts.ts. */
-;(function () {
-  var layout = null
-  try {
-    layout = window.localStorage.getItem('chaindesk:layout')
-  } catch (_) {
-    layout = null
-  }
-  if (layout !== 'aurora' && layout !== 'pocket') layout = 'classic'
-  document.documentElement.setAttribute('data-layout', layout)
 })()

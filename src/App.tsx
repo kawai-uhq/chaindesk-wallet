@@ -1,24 +1,26 @@
+import { lazy, Suspense } from 'react'
 import { MotionConfig } from 'motion/react'
 import { LogoMark } from './components/Icons'
 import { Spinner } from './components/Spinner'
 import { VaultLayout } from './components/vault/VaultLayout'
 import { OnboardingPage } from './pages/vault/Onboarding'
 import { UnlockPage } from './pages/vault/Unlock'
-import { PortfolioPage } from './pages/vault/Portfolio'
-import { MarketsPage } from './pages/vault/Markets'
-import { WalletPage } from './pages/vault/Wallet'
-import { SwapPage } from './pages/vault/Swap'
-import { AssetDetailPage } from './pages/vault/AssetDetail'
-import { SendPage } from './pages/vault/Send'
-import { ReceivePage } from './pages/vault/Receive'
-import { ActivityPage } from './pages/vault/Activity'
-import { SettingsPage } from './pages/vault/Settings'
+import { HomePage } from './pages/vault/Home'
 import { ActivityProvider } from './state/ActivityContext'
 import { PortfolioProvider } from './state/PortfolioContext'
 import { PreferencesProvider } from './state/PreferencesContext'
 import { ToastProvider } from './state/ToastContext'
 import { VaultProvider, useVault } from './state/VaultContext'
 import { Link, useVaultRoute, type VaultRoute } from './vault/router'
+
+// Screens beyond Home load on first visit, so the wallet opens sooner.
+const MarketsPage = lazy(() => import('./pages/vault/Markets').then((module) => ({ default: module.MarketsPage })))
+const SwapPage = lazy(() => import('./pages/vault/Swap').then((module) => ({ default: module.SwapPage })))
+const AssetDetailPage = lazy(() => import('./pages/vault/AssetDetail').then((module) => ({ default: module.AssetDetailPage })))
+const SendPage = lazy(() => import('./pages/vault/Send').then((module) => ({ default: module.SendPage })))
+const ReceivePage = lazy(() => import('./pages/vault/Receive').then((module) => ({ default: module.ReceivePage })))
+const ActivityPage = lazy(() => import('./pages/vault/Activity').then((module) => ({ default: module.ActivityPage })))
+const SettingsPage = lazy(() => import('./pages/vault/Settings').then((module) => ({ default: module.SettingsPage })))
 
 function NotFoundPage() {
   return (
@@ -36,9 +38,8 @@ function NotFoundPage() {
 function pageForRoute(route: VaultRoute) {
   switch (route.name) {
     case 'portfolio':
-      return <PortfolioPage />
     case 'wallet':
-      return <WalletPage />
+      return <HomePage />
     case 'swap':
       return <SwapPage />
     case 'markets':
@@ -82,7 +83,11 @@ function VaultShell() {
     return <UnlockPage />
   }
 
-  return <VaultLayout route={route}>{pageForRoute(route)}</VaultLayout>
+  return (
+    <VaultLayout route={route}>
+      <Suspense fallback={<Spinner label="Loading" />}>{pageForRoute(route)}</Suspense>
+    </VaultLayout>
+  )
 }
 
 export default function App() {

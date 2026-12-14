@@ -11,9 +11,9 @@ export interface ThemeInfo {
 export const THEMES: ThemeInfo[] = [
   {
     id: 'neon',
-    name: 'Linen',
-    description: 'Warm ivory, saffron and lime.',
-    swatch: ['#f4c43c', '#c9ec7c'],
+    name: 'Daylight',
+    description: 'Clean white with indigo.',
+    swatch: ['#3b47d6', '#0fb5a6'],
   },
   {
     id: 'arctic',
@@ -24,8 +24,8 @@ export const THEMES: ThemeInfo[] = [
   {
     id: 'terminal',
     name: 'Midnight',
-    description: 'Deep navy with electric lime.',
-    swatch: ['#c7f36b', '#63e0b4'],
+    description: 'Deep navy with periwinkle.',
+    swatch: ['#8f9bff', '#3fd6c4'],
   },
   {
     id: 'candy',

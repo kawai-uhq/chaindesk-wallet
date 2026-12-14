@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import {
   IconActivity,
   IconEye,
@@ -12,215 +12,119 @@ import {
   IconSettings,
   IconSwap,
   IconTrending,
-  IconWallet,
   LogoMark,
 } from '../Icons'
-import { LayoutToggle } from './LayoutToggle'
 import { usePortfolio } from '../../state/PortfolioContext'
 import { useVault } from '../../state/VaultContext'
-import { VAULT_CHAINS } from '../../lib/vaultChains'
-import {
-  Link,
-  type VaultRoute,
-  type VaultRouteName,
-} from '../../vault/router'
+import { Link, type VaultRoute, type VaultRouteName } from '../../vault/router'
 
-const NAV: { name: VaultRouteName; to: string; label: string; icon: typeof IconWallet }[] = [
-  { name: 'portfolio', to: '/app', label: 'Overview', icon: IconGrid },
-  { name: 'wallet', to: '/app/wallet', label: 'Wallet', icon: IconWallet },
-  { name: 'markets', to: '/app/markets', label: 'Market', icon: IconTrending },
-  { name: 'swap', to: '/app/swap', label: 'Swap', icon: IconSwap },
-  { name: 'send', to: '/app/send', label: 'Send', icon: IconSend },
-  { name: 'receive', to: '/app/receive', label: 'Receive', icon: IconReceive },
-  { name: 'activity', to: '/app/activity', label: 'Activity', icon: IconActivity },
-  { name: 'settings', to: '/app/settings', label: 'Settings', icon: IconSettings },
-]
+interface NavItem {
+  name: VaultRouteName
+  to: string
+  label: string
+  icon: typeof IconGrid
+}
 
-/** The phone bar holds six; Send and Receive are buttons on Overview and Wallet. */
-const MOBILE_NAV = NAV.filter((item) => item.name !== 'send' && item.name !== 'receive')
+const HOME: NavItem = { name: 'portfolio', to: '/app', label: 'Home', icon: IconGrid }
+const MARKET: NavItem = { name: 'markets', to: '/app/markets', label: 'Market', icon: IconTrending }
+const SWAP: NavItem = { name: 'swap', to: '/app/swap', label: 'Swap', icon: IconSwap }
+const SEND: NavItem = { name: 'send', to: '/app/send', label: 'Send', icon: IconSend }
+const RECEIVE: NavItem = { name: 'receive', to: '/app/receive', label: 'Receive', icon: IconReceive }
+const ACTIVITY: NavItem = { name: 'activity', to: '/app/activity', label: 'Activity', icon: IconActivity }
+const SETTINGS: NavItem = { name: 'settings', to: '/app/settings', label: 'Settings', icon: IconSettings }
+
+const RAIL = [HOME, SEND, RECEIVE, SWAP, MARKET, ACTIVITY, SETTINGS]
+/** Five thumb targets with Swap in the middle; Send and Receive live on Home. */
+const TABS = [HOME, MARKET, SWAP, ACTIVITY, SETTINGS]
+
+/** Asset details and the old wallet address both belong to Home. */
+function activeName(name: VaultRoute['name']) {
+  return name === 'asset' || name === 'wallet' ? 'portfolio' : name
+}
+
+function NavLinks({ items, current, group }: { items: NavItem[]; current: string; group: string }) {
+  return items.map((item) => {
+    const Icon = item.icon
+    const active = current === item.name
+    return (
+      <Link
+        key={item.name}
+        to={item.to}
+        className={`d-nav ${active ? 'is-active' : ''} ${item.name === 'swap' ? 'd-nav--swap' : ''}`}
+        aria-current={active ? 'page' : undefined}
+      >
+        {active ? <motion.i layoutId={group} className="d-nav__pill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} /> : null}
+        <span className="d-nav__icon">
+          <Icon size={20} />
+        </span>
+        <span className="d-nav__label">{item.label}</span>
+      </Link>
+    )
+  })
+}
 
 export function VaultLayout({ route, children }: { route: VaultRoute; children: ReactNode }) {
   const { lock, settings, updateSettings } = useVault()
-  const { refresh, refreshing, errors } = usePortfolio()
-  const errorCount = Object.keys(errors).length
-  const autoLock =
-    settings.autoLockMinutes === 0
-      ? 'Auto-lock is off'
-      : `Auto-locks after ${settings.autoLockMinutes} min`
+  const { refresh, refreshing } = usePortfolio()
+  const current = activeName(route.name)
+  const hide = settings.hideBalances
 
   return (
-    <div className="v-shell">
-      <button
-        type="button"
-        className="skip-link"
-        onClick={() => document.getElementById('main')?.focus()}
-      >
+    <div className="v-shell d-shell">
+      <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>
         Skip to content
       </button>
 
-      <aside className="v-sidebar">
-        <Link to="/app" className="v-brand" aria-label="ChainDesk portfolio">
-          <span className="v-brand__mark">
-            <LogoMark size={30} />
-          </span>
-          <span className="v-brand__text">
-            <strong>ChainDesk</strong>
-            <small>Multichain wallet</small>
-          </span>
+      <aside className="d-rail">
+        <Link to="/app" className="d-brand">
+          <LogoMark size={28} />
+          <strong>ChainDesk</strong>
         </Link>
-
-        <nav className="v-nav" aria-label="Main navigation">
-          <span className="v-nav__label">Wallet</span>
-          {NAV.map((item) => {
-            const Icon = item.icon
-            const active =
-              route.name === item.name ||
-              (route.name === 'asset' && item.name === 'portfolio')
-            return (
-              <Link
-                key={item.name}
-                to={item.to}
-                className={`v-nav__link ${active ? 'is-active' : ''}`.trim()}
-                aria-current={active ? 'page' : undefined}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="v-nav-active"
-                    className="v-nav__active"
-                    transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span className="v-nav__icon">
-                  <Icon size={18} />
-                </span>
-                <span>{item.label}</span>
-              </Link>
-            )
-          })}
+        <nav aria-label="Main navigation">
+          <NavLinks items={RAIL} current={current} group="d-rail-pill" />
         </nav>
-
-        <div className="v-sidebar__foot">
-          <div className="v-vault-card">
-            <span className="v-vault-card__status">
-              <i />
-              Vault unlocked
-            </span>
-            <span className="v-vault-card__meta">{autoLock}</span>
-            <button type="button" className="v-vault-card__lock" onClick={lock}>
-              <IconLock size={14} />
-              Lock wallet
-            </button>
-          </div>
-          <Link to="/app/settings" className="v-sidebar__hint">
-            <IconSettings size={14} /> Security &amp; backups
-          </Link>
-          <span className="v-version">v0.2.0 · Mainnet</span>
-        </div>
       </aside>
 
-      <div className="v-main">
-        <header className="v-topbar">
-          <div className="v-topbar__left">
-            <Link to="/app" className="v-brand v-brand--mobile" aria-label="ChainDesk portfolio">
-              <LogoMark size={26} />
-            </Link>
-            <span className="v-network-pill" title="Real mainnet assets">
-              <i />
-              Mainnet
-            </span>
-            <span className="v-topbar__context">
-              {VAULT_CHAINS.length} networks · keys on device
-            </span>
-          </div>
-          <div className="v-topbar__right">
-            <span className="l-topbar-toggle">
-              <LayoutToggle />
-            </span>
-            {errorCount > 0 ? (
-              <button
-                type="button"
-                className="v-topbar__notice"
-                onClick={() => void refresh()}
-                title="Some balances could not load. Tap to retry."
-              >
-                <span>{errorCount} balance issue{errorCount === 1 ? '' : 's'}</span>
-              </button>
-            ) : null}
+      <div className="d-main">
+        <header className="d-top">
+          <Link to="/app" className="d-brand d-brand--phone">
+            <LogoMark size={26} />
+            <strong>ChainDesk</strong>
+          </Link>
+          <div className="d-top__actions">
             <button
               type="button"
-              className="icon-btn"
-              aria-label={settings.hideBalances ? 'Show balances' : 'Hide balances'}
-              title={settings.hideBalances ? 'Show balances' : 'Hide balances'}
-              onClick={() => updateSettings({ hideBalances: !settings.hideBalances })}
+              className="d-icon"
+              aria-label={hide ? 'Show balances' : 'Hide balances'}
+              onClick={() => updateSettings({ hideBalances: !hide })}
             >
-              {settings.hideBalances ? <IconEyeOff size={17} /> : <IconEye size={17} />}
+              {hide ? <IconEyeOff size={18} /> : <IconEye size={18} />}
             </button>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Refresh balances"
-              title="Refresh balances"
-              onClick={() => void refresh()}
-              disabled={refreshing}
-            >
+            <button type="button" className="d-icon" aria-label="Refresh balances" onClick={() => void refresh()} disabled={refreshing}>
               <span className={refreshing ? 'v-spin' : ''}>
-                <IconRefresh size={17} />
+                <IconRefresh size={18} />
               </span>
             </button>
-            <button type="button" className="v-lock-btn" onClick={lock}>
-              <IconLock size={14} />
-              <span>Lock</span>
+            <button type="button" className="d-icon" aria-label="Lock wallet" onClick={lock}>
+              <IconLock size={18} />
             </button>
           </div>
         </header>
 
-        <main id="main" className="v-content" tabIndex={-1}>
-          {route.name === 'portfolio' ? (
-            <div className="l-page-toggle">
-              <LayoutToggle />
-            </div>
-          ) : null}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={route.path || 'app'}
-              className="v-route"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+        <main id="main" className="d-content" tabIndex={-1}>
+          <motion.div
+            key={route.path || 'app'}
+            className="v-route"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            {children}
+          </motion.div>
         </main>
 
-        <nav className="v-mobile-nav" aria-label="Mobile navigation">
-          {MOBILE_NAV.map((item) => {
-            const Icon = item.icon
-            const active =
-              route.name === item.name ||
-              (route.name === 'asset' && item.name === 'portfolio')
-            return (
-              <Link
-                key={item.name}
-                to={item.to}
-                className={`v-mobile-nav__link ${active ? 'is-active' : ''}`.trim()}
-                aria-current={active ? 'page' : undefined}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="v-mobile-nav-active"
-                    className="v-mobile-nav__active"
-                    transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <Icon size={20} />
-                <span>{item.label}</span>
-              </Link>
-            )
-          })}
+        <nav className="d-tabs" aria-label="Main navigation">
+          <NavLinks items={TABS} current={current} group="d-tab-pill" />
         </nav>
       </div>
     </div>

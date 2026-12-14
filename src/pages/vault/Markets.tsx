@@ -4,7 +4,6 @@ import {
   IconChevronRight,
   IconSearch,
   IconTrending,
-  IconWallet,
 } from '../../components/Icons'
 import { AssetIcon } from '../../components/vault/AssetIcon'
 import { MarketPulse } from '../../components/vault/MarketPulse'
@@ -69,9 +68,6 @@ export function MarketsPage() {
             Prices, sentiment and movers, plus the {ASSETS.length} assets this wallet supports.
           </p>
         </div>
-        <Link to="/app/wallet" className="btn btn--ghost btn--sm">
-          <IconWallet size={15} /> Wallet
-        </Link>
       </header>
 
       <MarketPulse />
